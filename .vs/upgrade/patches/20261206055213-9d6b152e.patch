@@ -1,0 +1,330 @@
+﻿--- a/scripts\LearningView.cs
++++ b/scripts\LearningView.cs
+@@ -24,6 +24,7 @@
+ 
+ 	// ==================== 节点引用（在场景中赋值） ====================
+ 
++	// 轮次标签：显示当前是第几轮。
+ 	[Export] public Label RoundLabelNode { get; set; }
+ 	[Export] public Label WordLabelNode { get; set; }
+ 	[Export] public Label DetailLabelNode { get; set; }
+@@ -25,6 +26,7 @@
+ 	// ==================== 节点引用（在场景中赋值） ====================
+ 
+ 	[Export] public Label RoundLabelNode { get; set; }
++	// 单词标签：显示待学习的英文单词。
+ 	[Export] public Label WordLabelNode { get; set; }
+ 	[Export] public Label DetailLabelNode { get; set; }
+ 	[Export] public Label FeedbackLabelNode { get; set; }
+@@ -26,6 +28,7 @@
+ 
+ 	[Export] public Label RoundLabelNode { get; set; }
+ 	[Export] public Label WordLabelNode { get; set; }
++	// 详情标签：显示音标与释义等提示信息。
+ 	[Export] public Label DetailLabelNode { get; set; }
+ 	[Export] public Label FeedbackLabelNode { get; set; }
+ 	[Export] public Label StatsLabelNode { get; set; }
+@@ -27,6 +30,7 @@
+ 	[Export] public Label RoundLabelNode { get; set; }
+ 	[Export] public Label WordLabelNode { get; set; }
+ 	[Export] public Label DetailLabelNode { get; set; }
++	// 反馈标签：显示答题对错提示。
+ 	[Export] public Label FeedbackLabelNode { get; set; }
+ 	[Export] public Label StatsLabelNode { get; set; }
+ 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
+@@ -28,6 +32,7 @@
+ 	[Export] public Label WordLabelNode { get; set; }
+ 	[Export] public Label DetailLabelNode { get; set; }
+ 	[Export] public Label FeedbackLabelNode { get; set; }
++	// 统计标签：显示待学习、已记住、今日错词数量。
+ 	[Export] public Label StatsLabelNode { get; set; }
+ 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
+ 	[Export] public Button OptionButton1Node { get; set; }
+@@ -29,6 +34,7 @@
+ 	[Export] public Label DetailLabelNode { get; set; }
+ 	[Export] public Label FeedbackLabelNode { get; set; }
+ 	[Export] public Label StatsLabelNode { get; set; }
++	// 选项容器：承载第 1 轮的选择按钮。
+ 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
+ 	[Export] public Button OptionButton1Node { get; set; }
+ 	[Export] public Button OptionButton2Node { get; set; }
+@@ -30,6 +36,7 @@
+ 	[Export] public Label FeedbackLabelNode { get; set; }
+ 	[Export] public Label StatsLabelNode { get; set; }
+ 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
++	// 选项按钮 1：第 1 轮的释义选项。
+ 	[Export] public Button OptionButton1Node { get; set; }
+ 	[Export] public Button OptionButton2Node { get; set; }
+ 	[Export] public Button OptionButton3Node { get; set; }
+@@ -31,6 +38,7 @@
+ 	[Export] public Label StatsLabelNode { get; set; }
+ 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
+ 	[Export] public Button OptionButton1Node { get; set; }
++	// 选项按钮 2：第 1 轮的释义选项。
+ 	[Export] public Button OptionButton2Node { get; set; }
+ 	[Export] public Button OptionButton3Node { get; set; }
+ 	[Export] public Button OptionButton4Node { get; set; }
+@@ -32,6 +40,7 @@
+ 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
+ 	[Export] public Button OptionButton1Node { get; set; }
+ 	[Export] public Button OptionButton2Node { get; set; }
++	// 选项按钮 3：第 1 轮的释义选项。
+ 	[Export] public Button OptionButton3Node { get; set; }
+ 	[Export] public Button OptionButton4Node { get; set; }
+ 	[Export] public VBoxContainer ChoiceContainerNode { get; set; }
+@@ -33,6 +42,7 @@
+ 	[Export] public Button OptionButton1Node { get; set; }
+ 	[Export] public Button OptionButton2Node { get; set; }
+ 	[Export] public Button OptionButton3Node { get; set; }
++	// 选项按钮 4：第 1 轮的释义选项。
+ 	[Export] public Button OptionButton4Node { get; set; }
+ 	[Export] public VBoxContainer ChoiceContainerNode { get; set; }
+ 	[Export] public Button KnowButtonNode { get; set; }
+@@ -34,6 +44,7 @@
+ 	[Export] public Button OptionButton2Node { get; set; }
+ 	[Export] public Button OptionButton3Node { get; set; }
+ 	[Export] public Button OptionButton4Node { get; set; }
++	// 选择容器：承载“认识/不认识”按钮。
+ 	[Export] public VBoxContainer ChoiceContainerNode { get; set; }
+ 	[Export] public Button KnowButtonNode { get; set; }
+ 	[Export] public Button UnknownButtonNode { get; set; }
+@@ -35,6 +46,7 @@
+ 	[Export] public Button OptionButton3Node { get; set; }
+ 	[Export] public Button OptionButton4Node { get; set; }
+ 	[Export] public VBoxContainer ChoiceContainerNode { get; set; }
++	// “认识”按钮：第 2、3 轮判断是否记得。
+ 	[Export] public Button KnowButtonNode { get; set; }
+ 	[Export] public Button UnknownButtonNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPanelNode { get; set; }
+@@ -36,6 +48,7 @@
+ 	[Export] public Button OptionButton4Node { get; set; }
+ 	[Export] public VBoxContainer ChoiceContainerNode { get; set; }
+ 	[Export] public Button KnowButtonNode { get; set; }
++	// “不认识”按钮：第 2、3 轮判断是否记得。
+ 	[Export] public Button UnknownButtonNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPanelNode { get; set; }
+ 	[Export] public Label MeaningWordLabelNode { get; set; }
+@@ -37,6 +50,7 @@
+ 	[Export] public VBoxContainer ChoiceContainerNode { get; set; }
+ 	[Export] public Button KnowButtonNode { get; set; }
+ 	[Export] public Button UnknownButtonNode { get; set; }
++	// 词义面板：答题后展示完整释义。
+ 	[Export] public VBoxContainer MeaningPanelNode { get; set; }
+ 	[Export] public Label MeaningWordLabelNode { get; set; }
+ 	[Export] public Label MeaningPhoneticLabelNode { get; set; }
+@@ -38,6 +52,7 @@
+ 	[Export] public Button KnowButtonNode { get; set; }
+ 	[Export] public Button UnknownButtonNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPanelNode { get; set; }
++	// 词义单词标签：词义面板中的单词名。
+ 	[Export] public Label MeaningWordLabelNode { get; set; }
+ 	[Export] public Label MeaningPhoneticLabelNode { get; set; }
+ 	[Export] public Label MeaningTranslationLabelNode { get; set; }
+@@ -39,6 +54,7 @@
+ 	[Export] public Button UnknownButtonNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPanelNode { get; set; }
+ 	[Export] public Label MeaningWordLabelNode { get; set; }
++	// 词义音标标签：词义面板中的音标。
+ 	[Export] public Label MeaningPhoneticLabelNode { get; set; }
+ 	[Export] public Label MeaningTranslationLabelNode { get; set; }
+ 	[Export] public Label MeaningSynonymsTitleNode { get; set; }
+@@ -40,6 +56,7 @@
+ 	[Export] public VBoxContainer MeaningPanelNode { get; set; }
+ 	[Export] public Label MeaningWordLabelNode { get; set; }
+ 	[Export] public Label MeaningPhoneticLabelNode { get; set; }
++	// 词义释义标签：词义面板中的中文释义。
+ 	[Export] public Label MeaningTranslationLabelNode { get; set; }
+ 	[Export] public Label MeaningSynonymsTitleNode { get; set; }
+ 	[Export] public Label MeaningSynonymsLabelNode { get; set; }
+@@ -41,6 +58,7 @@
+ 	[Export] public Label MeaningWordLabelNode { get; set; }
+ 	[Export] public Label MeaningPhoneticLabelNode { get; set; }
+ 	[Export] public Label MeaningTranslationLabelNode { get; set; }
++	// 近义词标题标签。
+ 	[Export] public Label MeaningSynonymsTitleNode { get; set; }
+ 	[Export] public Label MeaningSynonymsLabelNode { get; set; }
+ 	[Export] public Label MeaningPhrasesTitleNode { get; set; }
+@@ -42,6 +60,7 @@
+ 	[Export] public Label MeaningPhoneticLabelNode { get; set; }
+ 	[Export] public Label MeaningTranslationLabelNode { get; set; }
+ 	[Export] public Label MeaningSynonymsTitleNode { get; set; }
++	// 近义词内容标签。
+ 	[Export] public Label MeaningSynonymsLabelNode { get; set; }
+ 	[Export] public Label MeaningPhrasesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPhrasesContainerNode { get; set; }
+@@ -43,6 +62,7 @@
+ 	[Export] public Label MeaningTranslationLabelNode { get; set; }
+ 	[Export] public Label MeaningSynonymsTitleNode { get; set; }
+ 	[Export] public Label MeaningSynonymsLabelNode { get; set; }
++	// 词组标题标签。
+ 	[Export] public Label MeaningPhrasesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPhrasesContainerNode { get; set; }
+ 	[Export] public Label MeaningExamplesTitleNode { get; set; }
+@@ -44,6 +64,7 @@
+ 	[Export] public Label MeaningSynonymsTitleNode { get; set; }
+ 	[Export] public Label MeaningSynonymsLabelNode { get; set; }
+ 	[Export] public Label MeaningPhrasesTitleNode { get; set; }
++	// 词组容器：逐条展示词组搭配。
+ 	[Export] public VBoxContainer MeaningPhrasesContainerNode { get; set; }
+ 	[Export] public Label MeaningExamplesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningExamplesContainerNode { get; set; }
+@@ -45,6 +66,7 @@
+ 	[Export] public Label MeaningSynonymsLabelNode { get; set; }
+ 	[Export] public Label MeaningPhrasesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPhrasesContainerNode { get; set; }
++	// 例句标题标签。
+ 	[Export] public Label MeaningExamplesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningExamplesContainerNode { get; set; }
+ 	[Export] public Label MeaningDerivativesTitleNode { get; set; }
+@@ -46,6 +68,7 @@
+ 	[Export] public Label MeaningPhrasesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningPhrasesContainerNode { get; set; }
+ 	[Export] public Label MeaningExamplesTitleNode { get; set; }
++	// 例句容器：逐条展示例句。
+ 	[Export] public VBoxContainer MeaningExamplesContainerNode { get; set; }
+ 	[Export] public Label MeaningDerivativesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningDerivativesContainerNode { get; set; }
+@@ -47,6 +70,7 @@
+ 	[Export] public VBoxContainer MeaningPhrasesContainerNode { get; set; }
+ 	[Export] public Label MeaningExamplesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningExamplesContainerNode { get; set; }
++	// 派生词标题标签。
+ 	[Export] public Label MeaningDerivativesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningDerivativesContainerNode { get; set; }
+ 	[Export] public Button ContinueButtonNode { get; set; }
+@@ -48,6 +72,7 @@
+ 	[Export] public Label MeaningExamplesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningExamplesContainerNode { get; set; }
+ 	[Export] public Label MeaningDerivativesTitleNode { get; set; }
++	// 派生词容器：逐条展示派生词。
+ 	[Export] public VBoxContainer MeaningDerivativesContainerNode { get; set; }
+ 	[Export] public Button ContinueButtonNode { get; set; }
+ 	[Export] public ScrollContainer CardCenterNode { get; set; }
+@@ -49,6 +74,7 @@
+ 	[Export] public VBoxContainer MeaningExamplesContainerNode { get; set; }
+ 	[Export] public Label MeaningDerivativesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningDerivativesContainerNode { get; set; }
++	// 继续按钮：答题后进入下一单词或下一轮。
+ 	[Export] public Button ContinueButtonNode { get; set; }
+ 	[Export] public ScrollContainer CardCenterNode { get; set; }
+ 	[Export] public VBoxContainer EmptyStateNode { get; set; }
+@@ -50,6 +76,7 @@
+ 	[Export] public Label MeaningDerivativesTitleNode { get; set; }
+ 	[Export] public VBoxContainer MeaningDerivativesContainerNode { get; set; }
+ 	[Export] public Button ContinueButtonNode { get; set; }
++	// 卡片居中容器：滚动承载学习卡片。
+ 	[Export] public ScrollContainer CardCenterNode { get; set; }
+ 	[Export] public VBoxContainer EmptyStateNode { get; set; }
+ 	[Export] public Label EmptyTitleNode { get; set; }
+@@ -51,6 +78,7 @@
+ 	[Export] public VBoxContainer MeaningDerivativesContainerNode { get; set; }
+ 	[Export] public Button ContinueButtonNode { get; set; }
+ 	[Export] public ScrollContainer CardCenterNode { get; set; }
++	// 空状态容器：无可学习单词时显示。
+ 	[Export] public VBoxContainer EmptyStateNode { get; set; }
+ 	[Export] public Label EmptyTitleNode { get; set; }
+ 	[Export] public Label EmptyHintNode { get; set; }
+@@ -52,6 +80,7 @@
+ 	[Export] public Button ContinueButtonNode { get; set; }
+ 	[Export] public ScrollContainer CardCenterNode { get; set; }
+ 	[Export] public VBoxContainer EmptyStateNode { get; set; }
++	// 空状态标题标签。
+ 	[Export] public Label EmptyTitleNode { get; set; }
+ 	[Export] public Label EmptyHintNode { get; set; }
+ 
+@@ -53,6 +82,7 @@
+ 	[Export] public ScrollContainer CardCenterNode { get; set; }
+ 	[Export] public VBoxContainer EmptyStateNode { get; set; }
+ 	[Export] public Label EmptyTitleNode { get; set; }
++	// 空状态提示标签。
+ 	[Export] public Label EmptyHintNode { get; set; }
+ 
+ 	private Button[] OptionButtons;
+@@ -55,6 +85,7 @@
+ 	[Export] public Label EmptyTitleNode { get; set; }
+ 	[Export] public Label EmptyHintNode { get; set; }
+ 
++	// 选项按钮数组：便于统一遍历设置状态。
+ 	private Button[] OptionButtons;
+ 
+ 	// ==================== 自动加载 ====================
+@@ -59,6 +90,7 @@
+ 
+ 	// ==================== 自动加载 ====================
+ 
++	// 学习管理节点：读写学习进度与轮次。
+ 	private LearningManager LearningManagerNode;
+ 	private DictionaryStore DictionaryStoreNode;
+ 	private ReviewConfig ReviewConfigNode;
+@@ -60,6 +92,7 @@
+ 	// ==================== 自动加载 ====================
+ 
+ 	private LearningManager LearningManagerNode;
++	// 词典存储节点：提供词条内容与学习词表。
+ 	private DictionaryStore DictionaryStoreNode;
+ 	private ReviewConfig ReviewConfigNode;
+ 
+@@ -61,6 +94,7 @@
+ 
+ 	private LearningManager LearningManagerNode;
+ 	private DictionaryStore DictionaryStoreNode;
++	// 复习配置节点：决定学习顺序为随机还是顺序。
+ 	private ReviewConfig ReviewConfigNode;
+ 
+ 	// ==================== 状态 ====================
+@@ -65,6 +99,7 @@
+ 
+ 	// ==================== 状态 ====================
+ 
++	// 随机数生成器：用于打乱选项与随机选词。
+ 	private readonly RandomNumberGenerator Rng = new();
+ 	private LearningRecord CurrentRecord;
+ 	private DictionaryEntry CurrentEntry;
+@@ -66,6 +101,7 @@
+ 	// ==================== 状态 ====================
+ 
+ 	private readonly RandomNumberGenerator Rng = new();
++	// 当前展示单词对应的学习记录。
+ 	private LearningRecord CurrentRecord;
+ 	private DictionaryEntry CurrentEntry;
+ 	private string CorrectOptionText = string.Empty;
+@@ -67,6 +103,7 @@
+ 
+ 	private readonly RandomNumberGenerator Rng = new();
+ 	private LearningRecord CurrentRecord;
++	// 当前展示单词的词典词条内容。
+ 	private DictionaryEntry CurrentEntry;
+ 	private string CorrectOptionText = string.Empty;
+ 	private int CurrentRound = 1;
+@@ -68,6 +105,7 @@
+ 	private readonly RandomNumberGenerator Rng = new();
+ 	private LearningRecord CurrentRecord;
+ 	private DictionaryEntry CurrentEntry;
++	// 第 1 轮中正确的释义文本，用于判定答案。
+ 	private string CorrectOptionText = string.Empty;
+ 	private int CurrentRound = 1;
+ 	private bool IsAnswered;
+@@ -69,6 +107,7 @@
+ 	private LearningRecord CurrentRecord;
+ 	private DictionaryEntry CurrentEntry;
+ 	private string CorrectOptionText = string.Empty;
++	// 当前所在的学习轮次（1~3）。
+ 	private int CurrentRound = 1;
+ 	private bool IsAnswered;
+ 	private string LastStartedWord = string.Empty;
+@@ -70,6 +109,7 @@
+ 	private DictionaryEntry CurrentEntry;
+ 	private string CorrectOptionText = string.Empty;
+ 	private int CurrentRound = 1;
++	// 本轮是否已作答，防止重复提交。
+ 	private bool IsAnswered;
+ 	private string LastStartedWord = string.Empty;
+ 
+@@ -71,6 +111,7 @@
+ 	private string CorrectOptionText = string.Empty;
+ 	private int CurrentRound = 1;
+ 	private bool IsAnswered;
++	// 上一个开始学习的单词，随机模式下用于避免连续重复。
+ 	private string LastStartedWord = string.Empty;
+ 
+ 	public override void _Ready()

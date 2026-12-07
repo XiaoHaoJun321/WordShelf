@@ -1,0 +1,154 @@
+﻿--- a/scripts\SettingsView.cs
++++ b/scripts\SettingsView.cs
+@@ -30,6 +30,7 @@
+ 
+ 	// ==================== 节点引用（在场景中赋值） ====================
+ 
++	// AI 接口地址输入框。
+ 	[Export] public LineEdit BaseUrlInputNode { get; set; }
+ 	[Export] public LineEdit ApiKeyInputNode { get; set; }
+ 	[Export] public LineEdit ModelInputNode { get; set; }
+@@ -31,6 +32,7 @@
+ 	// ==================== 节点引用（在场景中赋值） ====================
+ 
+ 	[Export] public LineEdit BaseUrlInputNode { get; set; }
++	// API Key 输入框。
+ 	[Export] public LineEdit ApiKeyInputNode { get; set; }
+ 	[Export] public LineEdit ModelInputNode { get; set; }
+ 	[Export] public Button SaveButtonNode { get; set; }
+@@ -32,6 +34,7 @@
+ 
+ 	[Export] public LineEdit BaseUrlInputNode { get; set; }
+ 	[Export] public LineEdit ApiKeyInputNode { get; set; }
++	// 模型名称输入框。
+ 	[Export] public LineEdit ModelInputNode { get; set; }
+ 	[Export] public Button SaveButtonNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
+@@ -33,6 +36,7 @@
+ 	[Export] public LineEdit BaseUrlInputNode { get; set; }
+ 	[Export] public LineEdit ApiKeyInputNode { get; set; }
+ 	[Export] public LineEdit ModelInputNode { get; set; }
++	// 保存设置按钮。
+ 	[Export] public Button SaveButtonNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
+@@ -34,6 +38,7 @@
+ 	[Export] public LineEdit ApiKeyInputNode { get; set; }
+ 	[Export] public LineEdit ModelInputNode { get; set; }
+ 	[Export] public Button SaveButtonNode { get; set; }
++	// 关于 API Key 存储位置的提示标签。
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public BackgroundCarousel BuiltInCarouselNode { get; set; }
+@@ -35,6 +40,7 @@
+ 	[Export] public LineEdit ModelInputNode { get; set; }
+ 	[Export] public Button SaveButtonNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
++	// 保存操作的反馈状态文字。
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public BackgroundCarousel BuiltInCarouselNode { get; set; }
+ 	[Export] public OptionButton BgModeOptionNode { get; set; }
+@@ -36,6 +42,7 @@
+ 	[Export] public Button SaveButtonNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
++	// 内置背景轮播选择控件。
+ 	[Export] public BackgroundCarousel BuiltInCarouselNode { get; set; }
+ 	[Export] public OptionButton BgModeOptionNode { get; set; }
+ 	[Export] public ColorPickerButton BgColorPickerNode { get; set; }
+@@ -37,6 +44,7 @@
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public BackgroundCarousel BuiltInCarouselNode { get; set; }
++	// 背景模式下拉框（纯色/图片/内置）。
+ 	[Export] public OptionButton BgModeOptionNode { get; set; }
+ 	[Export] public ColorPickerButton BgColorPickerNode { get; set; }
+ 	[Export] public LineEdit BgImagePathInputNode { get; set; }
+@@ -38,6 +46,7 @@
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public BackgroundCarousel BuiltInCarouselNode { get; set; }
+ 	[Export] public OptionButton BgModeOptionNode { get; set; }
++	// 纯色背景颜色选择器。
+ 	[Export] public ColorPickerButton BgColorPickerNode { get; set; }
+ 	[Export] public LineEdit BgImagePathInputNode { get; set; }
+ 	[Export] public Button BgChooseImageButtonNode { get; set; }
+@@ -39,6 +48,7 @@
+ 	[Export] public BackgroundCarousel BuiltInCarouselNode { get; set; }
+ 	[Export] public OptionButton BgModeOptionNode { get; set; }
+ 	[Export] public ColorPickerButton BgColorPickerNode { get; set; }
++	// 当前背景图片名称的只读显示框。
+ 	[Export] public LineEdit BgImagePathInputNode { get; set; }
+ 	[Export] public Button BgChooseImageButtonNode { get; set; }
+ 	[Export] public Label BgStatusLabelNode { get; set; }
+@@ -40,6 +50,7 @@
+ 	[Export] public OptionButton BgModeOptionNode { get; set; }
+ 	[Export] public ColorPickerButton BgColorPickerNode { get; set; }
+ 	[Export] public LineEdit BgImagePathInputNode { get; set; }
++	// 选择背景图片按钮。
+ 	[Export] public Button BgChooseImageButtonNode { get; set; }
+ 	[Export] public Label BgStatusLabelNode { get; set; }
+ 	[Export] public FileDialog BackgroundFileDialogNode { get; set; }
+@@ -41,6 +52,7 @@
+ 	[Export] public ColorPickerButton BgColorPickerNode { get; set; }
+ 	[Export] public LineEdit BgImagePathInputNode { get; set; }
+ 	[Export] public Button BgChooseImageButtonNode { get; set; }
++	// 背景操作的反馈状态文字。
+ 	[Export] public Label BgStatusLabelNode { get; set; }
+ 	[Export] public FileDialog BackgroundFileDialogNode { get; set; }
+ 	[Export] public OptionButton ReviewLimitOptionNode { get; set; }
+@@ -42,6 +54,7 @@
+ 	[Export] public LineEdit BgImagePathInputNode { get; set; }
+ 	[Export] public Button BgChooseImageButtonNode { get; set; }
+ 	[Export] public Label BgStatusLabelNode { get; set; }
++	// 选择背景图片的文件对话框。
+ 	[Export] public FileDialog BackgroundFileDialogNode { get; set; }
+ 	[Export] public OptionButton ReviewLimitOptionNode { get; set; }
+ 	[Export] public OptionButton LearningOrderOptionNode { get; set; }
+@@ -43,6 +56,7 @@
+ 	[Export] public Button BgChooseImageButtonNode { get; set; }
+ 	[Export] public Label BgStatusLabelNode { get; set; }
+ 	[Export] public FileDialog BackgroundFileDialogNode { get; set; }
++	// 每日复习上限下拉框。
+ 	[Export] public OptionButton ReviewLimitOptionNode { get; set; }
+ 	[Export] public OptionButton LearningOrderOptionNode { get; set; }
+ 
+@@ -44,6 +58,7 @@
+ 	[Export] public Label BgStatusLabelNode { get; set; }
+ 	[Export] public FileDialog BackgroundFileDialogNode { get; set; }
+ 	[Export] public OptionButton ReviewLimitOptionNode { get; set; }
++	// 学习顺序下拉框。
+ 	[Export] public OptionButton LearningOrderOptionNode { get; set; }
+ 
+ 	// ==================== 自动加载 ====================
+@@ -48,6 +63,7 @@
+ 
+ 	// ==================== 自动加载 ====================
+ 
++	// AI 接口配置（自动加载单例）。
+ 	private ApiConfig ApiConfigNode;
+ 	private AppearanceConfig AppearanceConfigNode;
+ 	private ReviewConfig ReviewConfigNode;
+@@ -49,6 +65,7 @@
+ 	// ==================== 自动加载 ====================
+ 
+ 	private ApiConfig ApiConfigNode;
++	// 外观配置（自动加载单例）。
+ 	private AppearanceConfig AppearanceConfigNode;
+ 	private ReviewConfig ReviewConfigNode;
+ 
+@@ -50,6 +67,7 @@
+ 
+ 	private ApiConfig ApiConfigNode;
+ 	private AppearanceConfig AppearanceConfigNode;
++	// 复习偏好配置（自动加载单例）。
+ 	private ReviewConfig ReviewConfigNode;
+ 
+ 	private static readonly int[] ReviewLimitValues = { 10, 20, 50, ReviewConfig.Unlimited };
+@@ -52,6 +70,7 @@
+ 	private AppearanceConfig AppearanceConfigNode;
+ 	private ReviewConfig ReviewConfigNode;
+ 
++	// 复习上限下拉框各档位对应的实际取值。
+ 	private static readonly int[] ReviewLimitValues = { 10, 20, 50, ReviewConfig.Unlimited };
+ 
+ 	public override void _Ready()

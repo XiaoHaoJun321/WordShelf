@@ -1,0 +1,278 @@
+[gd_scene format=3 uid="uid://b1w0lmawbbqym"]
+
+[ext_resource type="Script" uid="uid://d1nokugvdyhm8" path="res://scripts/Main.cs" id="1_main"]
+[ext_resource type="PackedScene" path="res://scenes/SettingsView.tscn" id="2_settings"]
+[ext_resource type="PackedScene" uid="uid://cy1eij7y715ul" path="res://scenes/LearningView.tscn" id="3_learning"]
+[ext_resource type="PackedScene" path="res://scenes/ImportPanel.tscn" id="4_import"]
+[ext_resource type="Script" uid="uid://ds7diuqupwvo4" path="res://scripts/MaxWidthContainer.cs" id="5_maxwidth"]
+[ext_resource type="Texture2D" uid="uid://da5ecdvbuod11" path="res://assets/icons/dictionary.svg" id="6_icon_dictionary"]
+[ext_resource type="Texture2D" uid="uid://b1fp870fhdlfq" path="res://assets/icons/learning.svg" id="7_icon_learning"]
+[ext_resource type="Texture2D" uid="uid://im550ffbf610" path="res://assets/icons/settings.svg" id="8_icon_settings"]
+[ext_resource type="Script" uid="uid://cpij4qx7e4oda" path="res://scripts/PageSwitcher.cs" id="9_switcher"]
+[ext_resource type="Texture2D" uid="uid://by68il81fhx2p" path="res://assets/icons/review.svg" id="10_icon_review"]
+[ext_resource type="PackedScene" path="res://scenes/ReviewView.tscn" id="11_review"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bottom"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_nav"]
+
+[node name="Main" type="Control" unique_id=1979340229 node_paths=PackedStringArray("SearchInputNode", "SearchButtonNode", "DirectionOptionNode", "StatusLabelNode", "HintLabelNode", "ResultsContainerNode", "SettingsViewNode", "ImportButtonNode", "DictionaryViewNode", "LearningViewNode", "ReviewViewNode", "PageSwitcherNode", "DictionaryTabButtonNode", "LearningTabButtonNode", "ReviewTabButtonNode", "SettingsTabButtonNode", "ImportPanelNode", "BackgroundImageNode", "BackgroundColorNode")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+SearchInputNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar/SearchInput")
+SearchButtonNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar/SearchButton")
+DirectionOptionNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar/DirectionOption")
+StatusLabelNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/StatusLabel")
+HintLabelNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/HintLabel")
+ResultsContainerNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/ResultsScroll/ResultsContainer")
+SettingsViewNode = NodePath("PageMargin/Page/PageStack/PagesStrip/SettingsView")
+ImportButtonNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar/ImportButton")
+DictionaryViewNode = NodePath("PageMargin/Page/PageStack/PagesStrip/DictionaryView")
+LearningViewNode = NodePath("PageMargin/Page/PageStack/PagesStrip/LearningView")
+ReviewViewNode = NodePath("PageMargin/Page/PageStack/PagesStrip/ReviewView")
+PageSwitcherNode = NodePath("PageMargin/Page/PageStack")
+DictionaryTabButtonNode = NodePath("PageMargin/Page/BottomBar/BottomMargin/NavButtons/DictionaryTab")
+LearningTabButtonNode = NodePath("PageMargin/Page/BottomBar/BottomMargin/NavButtons/LearningTab")
+ReviewTabButtonNode = NodePath("PageMargin/Page/BottomBar/BottomMargin/NavButtons/ReviewTab")
+SettingsTabButtonNode = NodePath("PageMargin/Page/BottomBar/BottomMargin/NavButtons/SettingsTab")
+ImportPanelNode = NodePath("ImportPanel")
+BackgroundImageNode = NodePath("Background/BackgroundImage")
+BackgroundColorNode = NodePath("Background/BackgroundColor")
+
+[node name="Background" type="Control" parent="." unique_id=1000863233]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="BackgroundImage" type="TextureRect" parent="Background" unique_id=1864397356]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="BackgroundColor" type="ColorRect" parent="Background" unique_id=1296660520]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0745098, 0.0823529, 0.0980392, 0.45)
+
+[node name="PageMargin" type="Container" parent="." unique_id=1122386699]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_maxwidth")
+VerticalMargin = 16.0
+
+[node name="Page" type="VBoxContainer" parent="PageMargin" unique_id=749583967]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="PageStack" type="Control" parent="PageMargin/Page" unique_id=-1292020195 node_paths=PackedStringArray("StripNode")]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 3
+script = ExtResource("9_switcher")
+StripNode = NodePath("PagesStrip")
+
+[node name="PagesStrip" type="Control" parent="PageMargin/Page/PageStack" unique_id=688791848]
+anchors_preset = 0
+
+[node name="DictionaryView" type="VBoxContainer" parent="PageMargin/Page/PageStack/PagesStrip" unique_id=892290936]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+
+[node name="SearchBar" type="VBoxContainer" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView" unique_id=2016407034]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SearchInput" type="LineEdit" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar" unique_id=1816681669]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+placeholder_text = "输入英文单词或中文释义，回车即可查询"
+
+[node name="DirectionOption" type="OptionButton" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar" unique_id=2058989782]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SearchButton" type="Button" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar" unique_id=1478770937]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 17
+text = "查询"
+
+[node name="ImportButton" type="Button" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView/SearchBar" unique_id=945252786]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "导入词典"
+
+[node name="StatusLabel" type="Label" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView" unique_id=2081624575]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "准备就绪"
+
+[node name="HintLabel" type="Label" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView" unique_id=1500511998]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 15
+text = "输入英文单词或中文释义后按回车，查询结果会自动存入本地词典。"
+autowrap_mode = 3
+
+[node name="ResultsScroll" type="ScrollContainer" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView" unique_id=731492038]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="ResultsContainer" type="VBoxContainer" parent="PageMargin/Page/PageStack/PagesStrip/DictionaryView/ResultsScroll" unique_id=931095232]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="LearningView" parent="PageMargin/Page/PageStack/PagesStrip" unique_id=2099273074 instance=ExtResource("3_learning")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ReviewView" parent="PageMargin/Page/PageStack/PagesStrip" unique_id=1406276829 instance=ExtResource("11_review")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SettingsView" parent="PageMargin/Page/PageStack/PagesStrip" unique_id=2019946924 instance=ExtResource("2_settings")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BottomBar" type="PanelContainer" parent="PageMargin/Page" unique_id=1652830134]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_bottom")
+
+[node name="BottomMargin" type="MarginContainer" parent="PageMargin/Page/BottomBar" unique_id=1183510538]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="NavButtons" type="HBoxContainer" parent="PageMargin/Page/BottomBar/BottomMargin" unique_id=1283495989]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DictionaryTab" type="Button" parent="PageMargin/Page/BottomBar/BottomMargin/NavButtons" unique_id=489625782]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "词典"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_pressed_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.85)
+toggle_mode = true
+button_pressed = true
+button_group = SubResource("ButtonGroup_nav")
+icon = ExtResource("6_icon_dictionary")
+flat = true
+icon_alignment = 1
+
+[node name="LearningTab" type="Button" parent="PageMargin/Page/BottomBar/BottomMargin/NavButtons" unique_id=1557635999]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "学习"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_pressed_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.85)
+toggle_mode = true
+button_group = SubResource("ButtonGroup_nav")
+icon = ExtResource("7_icon_learning")
+flat = true
+icon_alignment = 1
+
+[node name="ReviewTab" type="Button" parent="PageMargin/Page/BottomBar/BottomMargin/NavButtons" unique_id=192041123]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "复习"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_pressed_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.85)
+toggle_mode = true
+button_group = SubResource("ButtonGroup_nav")
+icon = ExtResource("10_icon_review")
+flat = true
+icon_alignment = 1
+
+[node name="SettingsTab" type="Button" parent="PageMargin/Page/BottomBar/BottomMargin/NavButtons" unique_id=393342278]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "设置"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 0.45)
+theme_override_colors/icon_pressed_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.85)
+toggle_mode = true
+button_group = SubResource("ButtonGroup_nav")
+icon = ExtResource("8_icon_settings")
+flat = true
+icon_alignment = 1
+
+[node name="ImportPanel" parent="." unique_id=698415239 instance=ExtResource("4_import")]
+unique_name_in_owner = true
+layout_mode = 1

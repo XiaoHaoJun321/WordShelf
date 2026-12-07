@@ -1,0 +1,184 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/WordDetail.cs" id="1_detail"]
+[ext_resource type="Texture2D" path="res://assets/icons/pencil.svg" id="2_pencil"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_note"]
+bg_color = Color(1, 1, 1, 0.05)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[node name="WordDetail" type="VBoxContainer" node_paths=PackedStringArray("HeadwordLabelNode", "PhoneticLabelNode", "EditButtonNode", "ActionSlotNode", "SensesContainerNode", "SynonymsTitleNode", "SynonymsLabelNode", "PhrasesTitleNode", "PhrasesContainerNode", "ExamplesTitleNode", "ExamplesContainerNode", "DerivativesTitleNode", "DerivativesContainerNode", "CompletionBarNode", "CompleteButtonNode", "CompletionStatusLabelNode", "NoteTextEditNode")]
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+script = ExtResource("1_detail")
+HeadwordLabelNode = NodePath("Header/HeadwordLabel")
+PhoneticLabelNode = NodePath("PhoneticRow/PhoneticLabel")
+EditButtonNode = NodePath("PhoneticRow/EditButton")
+ActionSlotNode = NodePath("Header/ActionSlot")
+SensesContainerNode = NodePath("SensesContainer")
+SynonymsTitleNode = NodePath("SynonymsTitle")
+SynonymsLabelNode = NodePath("SynonymsLabel")
+PhrasesTitleNode = NodePath("PhrasesTitle")
+PhrasesContainerNode = NodePath("PhrasesContainer")
+ExamplesTitleNode = NodePath("ExamplesTitle")
+ExamplesContainerNode = NodePath("ExamplesContainer")
+DerivativesTitleNode = NodePath("DerivativesTitle")
+DerivativesContainerNode = NodePath("DerivativesContainer")
+CompletionBarNode = NodePath("CompletionBar")
+CompleteButtonNode = NodePath("CompletionBar/CompleteButton")
+CompletionStatusLabelNode = NodePath("CompletionBar/CompletionStatusLabel")
+NoteTextEditNode = NodePath("NoteBox/NoteMargin/NoteTextEdit")
+
+[node name="Header" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeadwordLabel" type="Label" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 28
+autowrap_mode = 3
+
+[node name="ActionSlot" type="HBoxContainer" parent="Header"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="PhoneticRow" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PhoneticLabel" type="Label" parent="PhoneticRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="EditButton" type="Button" parent="PhoneticRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+tooltip_text = "编辑词条"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.55)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.9)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 0.55)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 0.7)
+theme_override_constants/icon_max_width = 18
+flat = true
+icon = ExtResource("2_pencil")
+icon_alignment = 1
+
+[node name="SensesContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SynonymsTitle" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 15
+text = "近义词"
+
+[node name="SynonymsLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="PhrasesTitle" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 15
+text = "词组搭配"
+
+[node name="PhrasesContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ExamplesTitle" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 15
+text = "例句"
+
+[node name="ExamplesContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DerivativesTitle" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 15
+text = "派生词"
+
+[node name="DerivativesContainer" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CompletionBar" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="CompleteButton" type="Button" parent="CompletionBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "补全缺失信息（例句 / 词组 / 近义词 / 派生词）"
+
+[node name="CompletionStatusLabel" type="Label" parent="CompletionBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="NoteBox" type="PanelContainer" parent="."]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_note")
+
+[node name="NoteMargin" type="MarginContainer" parent="NoteBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="NoteTextEdit" type="TextEdit" parent="NoteBox/NoteMargin"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 76)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+placeholder_text = "在此输入你的注释…"
+wrap_mode = 1
+scroll_fit_content_height = true

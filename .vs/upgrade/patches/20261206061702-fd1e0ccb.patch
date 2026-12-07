@@ -1,0 +1,186 @@
+﻿--- a/scripts\Main.cs
++++ b/scripts\Main.cs
+@@ -30,6 +30,7 @@
+ 
+ 	// ==================== 节点引用（在场景中赋值） ====================
+ 
++	// 搜索输入框。
+ 	[Export] public LineEdit SearchInputNode { get; set; }
+ 	[Export] public Button SearchButtonNode { get; set; }
+ 	[Export] public OptionButton DirectionOptionNode { get; set; }
+@@ -31,6 +32,7 @@
+ 	// ==================== 节点引用（在场景中赋值） ====================
+ 
+ 	[Export] public LineEdit SearchInputNode { get; set; }
++	// 搜索按钮。
+ 	[Export] public Button SearchButtonNode { get; set; }
+ 	[Export] public OptionButton DirectionOptionNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
+@@ -32,6 +34,7 @@
+ 
+ 	[Export] public LineEdit SearchInputNode { get; set; }
+ 	[Export] public Button SearchButtonNode { get; set; }
++	// 查询方向选择下拉框。
+ 	[Export] public OptionButton DirectionOptionNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
+@@ -33,6 +36,7 @@
+ 	[Export] public LineEdit SearchInputNode { get; set; }
+ 	[Export] public Button SearchButtonNode { get; set; }
+ 	[Export] public OptionButton DirectionOptionNode { get; set; }
++	// 状态标签：显示查询状态。
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public VBoxContainer ResultsContainerNode { get; set; }
+@@ -34,6 +38,7 @@
+ 	[Export] public Button SearchButtonNode { get; set; }
+ 	[Export] public OptionButton DirectionOptionNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
++	// 提示标签：显示操作提示。
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public VBoxContainer ResultsContainerNode { get; set; }
+ 	[Export] public SettingsView SettingsViewNode { get; set; }
+@@ -35,6 +40,7 @@
+ 	[Export] public OptionButton DirectionOptionNode { get; set; }
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
++	// 查询结果容器。
+ 	[Export] public VBoxContainer ResultsContainerNode { get; set; }
+ 	[Export] public SettingsView SettingsViewNode { get; set; }
+ 
+@@ -36,6 +42,7 @@
+ 	[Export] public Label StatusLabelNode { get; set; }
+ 	[Export] public Label HintLabelNode { get; set; }
+ 	[Export] public VBoxContainer ResultsContainerNode { get; set; }
++	// 设置视图。
+ 	[Export] public SettingsView SettingsViewNode { get; set; }
+ 
+ 	[Export] public Button ImportButtonNode { get; set; }
+@@ -38,6 +45,7 @@
+ 	[Export] public VBoxContainer ResultsContainerNode { get; set; }
+ 	[Export] public SettingsView SettingsViewNode { get; set; }
+ 
++	// 导入按钮：打开导入面板。
+ 	[Export] public Button ImportButtonNode { get; set; }
+ 	[Export] public VBoxContainer DictionaryViewNode { get; set; }
+ 	[Export] public LearningView LearningViewNode { get; set; }
+@@ -39,6 +47,7 @@
+ 	[Export] public SettingsView SettingsViewNode { get; set; }
+ 
+ 	[Export] public Button ImportButtonNode { get; set; }
++	// 词典视图：展示词典词表。
+ 	[Export] public VBoxContainer DictionaryViewNode { get; set; }
+ 	[Export] public LearningView LearningViewNode { get; set; }
+ 	[Export] public ReviewView ReviewViewNode { get; set; }
+@@ -40,6 +49,7 @@
+ 
+ 	[Export] public Button ImportButtonNode { get; set; }
+ 	[Export] public VBoxContainer DictionaryViewNode { get; set; }
++	// 学习视图。
+ 	[Export] public LearningView LearningViewNode { get; set; }
+ 	[Export] public ReviewView ReviewViewNode { get; set; }
+ 	[Export] public PageSwitcher PageSwitcherNode { get; set; }
+@@ -41,6 +51,7 @@
+ 	[Export] public Button ImportButtonNode { get; set; }
+ 	[Export] public VBoxContainer DictionaryViewNode { get; set; }
+ 	[Export] public LearningView LearningViewNode { get; set; }
++	// 复习视图。
+ 	[Export] public ReviewView ReviewViewNode { get; set; }
+ 	[Export] public PageSwitcher PageSwitcherNode { get; set; }
+ 	[Export] public Button DictionaryTabButtonNode { get; set; }
+@@ -42,6 +53,7 @@
+ 	[Export] public VBoxContainer DictionaryViewNode { get; set; }
+ 	[Export] public LearningView LearningViewNode { get; set; }
+ 	[Export] public ReviewView ReviewViewNode { get; set; }
++	// 页面切换器：负责四个页面之间的切换动画。
+ 	[Export] public PageSwitcher PageSwitcherNode { get; set; }
+ 	[Export] public Button DictionaryTabButtonNode { get; set; }
+ 	[Export] public Button LearningTabButtonNode { get; set; }
+@@ -43,6 +55,7 @@
+ 	[Export] public LearningView LearningViewNode { get; set; }
+ 	[Export] public ReviewView ReviewViewNode { get; set; }
+ 	[Export] public PageSwitcher PageSwitcherNode { get; set; }
++	// 词典页签按钮。
+ 	[Export] public Button DictionaryTabButtonNode { get; set; }
+ 	[Export] public Button LearningTabButtonNode { get; set; }
+ 	[Export] public Button ReviewTabButtonNode { get; set; }
+@@ -44,6 +57,7 @@
+ 	[Export] public ReviewView ReviewViewNode { get; set; }
+ 	[Export] public PageSwitcher PageSwitcherNode { get; set; }
+ 	[Export] public Button DictionaryTabButtonNode { get; set; }
++	// 学习页签按钮。
+ 	[Export] public Button LearningTabButtonNode { get; set; }
+ 	[Export] public Button ReviewTabButtonNode { get; set; }
+ 	[Export] public Button SettingsTabButtonNode { get; set; }
+@@ -45,6 +59,7 @@
+ 	[Export] public PageSwitcher PageSwitcherNode { get; set; }
+ 	[Export] public Button DictionaryTabButtonNode { get; set; }
+ 	[Export] public Button LearningTabButtonNode { get; set; }
++	// 复习页签按钮。
+ 	[Export] public Button ReviewTabButtonNode { get; set; }
+ 	[Export] public Button SettingsTabButtonNode { get; set; }
+ 	[Export] public ImportPanel ImportPanelNode { get; set; }
+@@ -46,6 +61,7 @@
+ 	[Export] public Button DictionaryTabButtonNode { get; set; }
+ 	[Export] public Button LearningTabButtonNode { get; set; }
+ 	[Export] public Button ReviewTabButtonNode { get; set; }
++	// 设置页签按钮。
+ 	[Export] public Button SettingsTabButtonNode { get; set; }
+ 	[Export] public ImportPanel ImportPanelNode { get; set; }
+ 	[Export] public TextureRect BackgroundImageNode { get; set; }
+@@ -47,6 +63,7 @@
+ 	[Export] public Button LearningTabButtonNode { get; set; }
+ 	[Export] public Button ReviewTabButtonNode { get; set; }
+ 	[Export] public Button SettingsTabButtonNode { get; set; }
++	// 导入面板。
+ 	[Export] public ImportPanel ImportPanelNode { get; set; }
+ 	[Export] public TextureRect BackgroundImageNode { get; set; }
+ 	[Export] public ColorRect BackgroundColorNode { get; set; }
+@@ -48,6 +65,7 @@
+ 	[Export] public Button ReviewTabButtonNode { get; set; }
+ 	[Export] public Button SettingsTabButtonNode { get; set; }
+ 	[Export] public ImportPanel ImportPanelNode { get; set; }
++	// 背景图片节点。
+ 	[Export] public TextureRect BackgroundImageNode { get; set; }
+ 	[Export] public ColorRect BackgroundColorNode { get; set; }
+ 
+@@ -49,6 +67,7 @@
+ 	[Export] public Button SettingsTabButtonNode { get; set; }
+ 	[Export] public ImportPanel ImportPanelNode { get; set; }
+ 	[Export] public TextureRect BackgroundImageNode { get; set; }
++	// 背景颜色节点：无背景图时显示纯色。
+ 	[Export] public ColorRect BackgroundColorNode { get; set; }
+ 
+ 	// ==================== 自动加载 ====================
+@@ -53,6 +72,7 @@
+ 
+ 	// ==================== 自动加载 ====================
+ 
++	// API 配置节点：判断是否已配置接口。
+ 	private ApiConfig ApiConfigNode;
+ 	private DictionaryStore DictionaryStoreNode;
+ 	private AiDictionary AiDictionaryNode;
+@@ -54,6 +74,7 @@
+ 	// ==================== 自动加载 ====================
+ 
+ 	private ApiConfig ApiConfigNode;
++	// 词典存储节点：查询与保存词条。
+ 	private DictionaryStore DictionaryStoreNode;
+ 	private AiDictionary AiDictionaryNode;
+ 	private AppearanceConfig AppearanceConfigNode;
+@@ -55,6 +76,7 @@
+ 
+ 	private ApiConfig ApiConfigNode;
+ 	private DictionaryStore DictionaryStoreNode;
++	// AI 词典节点：发起在线查询。
+ 	private AiDictionary AiDictionaryNode;
+ 	private AppearanceConfig AppearanceConfigNode;
+ 
+@@ -56,6 +78,7 @@
+ 	private ApiConfig ApiConfigNode;
+ 	private DictionaryStore DictionaryStoreNode;
+ 	private AiDictionary AiDictionaryNode;
++	// 外观配置节点：加载背景图与背景色。
+ 	private AppearanceConfig AppearanceConfigNode;
+ 
+ 	public override void _Ready()

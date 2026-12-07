@@ -1,0 +1,215 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/EntryEditDialog.cs" id="1_edit"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.105882, 0.12549, 0.160784, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="EntryEditDialog" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "TitleLabelNode", "PhoneticInputNode", "SensesInputNode", "SynonymsInputNode", "PhrasesInputNode", "ExamplesInputNode", "DerivativesInputNode", "CancelButtonNode", "SaveButtonNode")]
+layer = 22
+visible = false
+script = ExtResource("1_edit")
+OverlayNode = NodePath("Overlay")
+ScrimNode = NodePath("Overlay/Scrim")
+CenterNode = NodePath("Overlay/Center")
+TitleLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Title")
+PhoneticInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhoneticField/PhoneticInput")
+SensesInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SensesField/SensesInput")
+SynonymsInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SynonymsField/SynonymsInput")
+PhrasesInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhrasesField/PhrasesInput")
+ExamplesInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/ExamplesField/ExamplesInput")
+DerivativesInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/DerivativesField/DerivativesInput")
+CancelButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Footer/CancelButton")
+SaveButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Footer/SaveButton")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="Center" type="MarginContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Overlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Dialog" type="PanelContainer" parent="Overlay/Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/VBox/Dialog"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Body" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "编辑词条"
+autowrap_mode = 3
+
+[node name="Scroll" type="ScrollContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+custom_minimum_size = Vector2(0, 380)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Form" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="PhoneticField" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhoneticField"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 13
+text = "音标"
+
+[node name="PhoneticInput" type="LineEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhoneticField"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "如 /ˈæpl/"
+
+[node name="SensesField" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SensesField"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 13
+text = "释义（每行一条：词性|中文释义|英文释义）"
+autowrap_mode = 3
+
+[node name="SensesInput" type="TextEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SensesField"]
+custom_minimum_size = Vector2(0, 92)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+placeholder_text = "n.|苹果|a round fruit"
+wrap_mode = 1
+
+[node name="SynonymsField" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SynonymsField"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 13
+text = "近义词（用逗号分隔）"
+
+[node name="SynonymsInput" type="LineEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SynonymsField"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "如 happy, glad"
+
+[node name="PhrasesField" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhrasesField"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 13
+text = "词组（每行：词组|中文含义）"
+
+[node name="PhrasesInput" type="TextEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhrasesField"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+placeholder_text = "apple pie|苹果派"
+wrap_mode = 1
+
+[node name="ExamplesField" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/ExamplesField"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 13
+text = "例句（每行：英文|中文）"
+
+[node name="ExamplesInput" type="TextEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/ExamplesField"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+placeholder_text = "I ate an apple.|我吃了一个苹果。"
+wrap_mode = 1
+
+[node name="DerivativesField" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/DerivativesField"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 13
+text = "派生词（每行：单词|中文含义）"
+
+[node name="DerivativesInput" type="TextEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/DerivativesField"]
+custom_minimum_size = Vector2(0, 70)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+placeholder_text = "fruitful|富有成效的"
+wrap_mode = 1
+
+[node name="Footer" type="HBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="CancelButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/Footer"]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "取消"
+
+[node name="SaveButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/Footer"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+text = "保存"

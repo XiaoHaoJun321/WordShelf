@@ -1,0 +1,704 @@
+﻿diff --git a/docs\结构说明.md b/docs\结构说明.md
+--- /dev/null
++++ b/docs\结构说明.md
+@@ -0,0 +1,700 @@
++# Wordshelf 项目结构说明
++
++> 适用版本：Godot 4.7 .NET（C# / net8.0）
++> 主场景：`res://scenes/Main.tscn`
++> 本文档说明项目的目录组成、自动加载单例、场景结构、数据持久化，以及每个脚本的方法职责与调用关系。
++
++---
++
++## 1. 项目概览
++
++| 项目 | 说明 |
++| --- | --- |
++| 引擎 | Godot 4.7 stable mono |
++| 语言 | C#（net8.0），项目文件 `MyWords.csproj` |
++| 应用名 | Wordshelf（智能词典 / 记单词） |
++| 设计基准 | 420×860 竖屏（9:16），宽屏时内容限宽居中 |
++| 渲染 | GL Compatibility，Windows 下开启亚克力玻璃与窗口透明 |
++| 全局主题 | `res://assets/theme/GlassTheme.tres`、`MainFont.tres` |
++| 主场景 | `res://scenes/Main.tscn` |
++
++主要能力：
++
++- **词典查询**：英译中 / 中译英 / 自动识别；优先读本地缓存，未命中时调用 AI，并自动写入本地词典。
++- **词典导入**：直接导入标准 JSON，或调用 AI 把非标准文本转换为标准结构后导入；导入同时记录学习词表。
++- **学习**：三轮递进记忆（四选一 → 看英文判断 → 看音标释义回想），答完展示完整词义卡。
++- **复习**：错词复习（今天答错的词）与全量复习（已记住且到期的词）。
++- **设置**：AI 接口配置、每日复习上限、学习顺序、背景（纯色 / 自定义图片 / 内置图片）。
++
++---
++
++## 2. 目录结构
++
++```
++MyWords/
++├─ scenes/                 场景文件
++│  ├─ Main.tscn            主场景：背景、四页页面带、底部导航、导入面板
++│  ├─ LearningView.tscn    学习页
++│  ├─ ReviewView.tscn      复习页
++│  ├─ SettingsView.tscn    设置页
++│  ├─ ImportPanel.tscn     词典导入弹窗
++│  ├─ WordCard.tscn        词典查询结果卡片
++│  └─ EntryLine.tscn       通用“主文本 + 副文本”行
++├─ scripts/                C# 脚本（与上表场景一一对应，另有自动加载）
++├─ assets/
++│  ├─ backgrounds/         内置背景图（background_01.jpg…按序扫描）
++│  ├─ icons/               底部导航与功能图标
++│  └─ theme/               玻璃主题与字体资源
++├─ art_src/                美术源文件
++├─ project.godot           引擎配置（自动加载、窗口、主题）
++├─ MyWords.csproj          .NET 项目
++└─ MyWords.sln             解决方案
++```
++
++脚本分组：
++
++| 分组 | 脚本 |
++| --- | --- |
++| 入口与导航 | `Main.cs`、`PageSwitcher.cs`、`MaxWidthContainer.cs` |
++| 词典查询与展示 | `ApiConfig.cs`、`AiDictionary.cs`、`DictionaryStore.cs`、`DictionaryModels.cs`、`WordCard.cs`、`EntryLine.cs` |
++| 词典导入 | `ImportPanel.cs` |
++| 学习 | `LearningView.cs`、`LearningManager.cs` |
++| 复习 | `ReviewView.cs`、`ReviewConfig.cs` |
++| 设置与外观 | `SettingsView.cs`、`AppearanceConfig.cs`、`BackgroundCarousel.cs`、`WindowEffects.cs` |
++
++---
++
++## 3. 自动加载单例（Autoload）
++
++配置位于 [project.godot](file:///d:/Godot/Project/MyWords/project.godot#L18-L26)，全部挂在 `/root` 下，生命周期贯穿整个应用。
++
++| 名称 | 脚本 | 职责 | 持久化文件 |
++| --- | --- | --- | --- |
++| `ApiConfig` | `ApiConfig.cs` | 保存 AI 接口地址、密钥、模型名 | `user://settings.cfg` |
++| `DictionaryStore` | `DictionaryStore.cs` | 词条表、查询缓存、学习词表、导入解析 | `user://dictionary.json` |
++| `AiDictionary` | `AiDictionary.cs` | 调用 OpenAI 兼容接口查询词条 / 转换词典 | 无（由调用方保存） |
++| `LearningManager` | `LearningManager.cs` | 学习记录、轮次、日期、错词与复习池 | `user://learning.json` |
++| `WindowEffects` | `WindowEffects.cs` | Windows 亚克力模糊、深色标题栏、圆角 | 无 |
++| `AppearanceConfig` | `AppearanceConfig.cs` | 背景模式、颜色、图片、内置背景 | `user://appearance.cfg`、`user://background.png` |
++| `ReviewConfig` | `ReviewConfig.cs` | 每日复习上限、学习顺序 | `user://review.cfg` |
++
++对外事件：
++
++- `AiDictionary`：`LookupSucceeded`、`LookupFailed`、`ConversionSucceeded`、`ConversionFailed`
++- `AppearanceConfig`：`Changed`
++
++---
++
++## 4. 场景结构与脚本绑定
++
++项目约定：可见 UI 尽量在 `.tscn` 中搭建；节点引用通过 `[Export]` 属性 + 场景 `node_paths` 绑定，脚本内不硬编码节点路径。
++
++### 4.1 主场景 `Main.tscn`
++
++```
++Main (Main.cs)
++├─ Background
++│  ├─ BackgroundImage (TextureRect)   背景图片
++│  └─ BackgroundColor (ColorRect)     背景纯色 / 图片蒙层
++├─ PageMargin (MaxWidthContainer.cs)  内容最大宽度限制与居中
++│  └─ Page (VBoxContainer)
++│     ├─ Header / MainTitle           应用标题
++│     ├─ PageStack (PageSwitcher.cs)  页面带（横向滑动切换）
++│     │  └─ PagesStrip
++│     │     ├─ DictionaryView         词典页（场景内建，无独立脚本）
++│     │     ├─ LearningView           学习页（实例化 LearningView.tscn）
++│     │     ├─ ReviewView             复习页（实例化 ReviewView.tscn）
++│     │     └─ SettingsView           设置页（实例化 SettingsView.tscn）
++│     └─ BottomBar / BottomMargin / NavButtons
++│        ├─ DictionaryTab
++│        ├─ LearningTab
++│        ├─ ReviewTab
++│        └─ SettingsTab               四个底部图标页签（同一 ButtonGroup）
++└─ ImportPanel (ImportPanel.tscn)     全屏导入弹窗（覆盖在上层）
++```
++
++### 4.2 学习页 `LearningView.tscn`
++
++```
++LearningView (LearningView.cs, VBoxContainer)
++├─ TopBar
++│  ├─ Title
++│  └─ StatsLabel                     “待学习 / 已记住 / 今日错词”
++├─ CardCenter (ScrollContainer)      整卡可滚动
++│  └─ Card (PanelContainer)
++│     └─ Margin / CardBody
++│        ├─ RoundLabel               第几轮提示
++│        ├─ WordLabel                英文单词
++│        ├─ DetailLabel              第 3 轮的音标 + 释义提示
++│        ├─ OptionsContainer / OptionButton1~4
++│        ├─ ChoiceContainer / KnowButton、UnknownButton
++│        ├─ FeedbackLabel            答题反馈
++│        ├─ MeaningPanel             词义揭示卡
++│        │  ├─ MeaningWord
++│        │  ├─ MeaningPhonetic
++│        │  ├─ MeaningTranslation
++│        │  ├─ MeaningSynonymsTitle / MeaningSynonyms
++│        │  ├─ MeaningPhrasesTitle / MeaningPhrases (VBox)
++│        │  ├─ MeaningExamplesTitle / MeaningExamples (VBox)
++│        │  └─ MeaningDerivativesTitle / MeaningDerivatives (VBox)
++│        └─ ContinueButton
++└─ EmptyState
++   ├─ EmptyTitle
++   └─ EmptyHint
++```
++
++### 4.3 复习页 `ReviewView.tscn`
++
++```
++ReviewView (ReviewView.cs, VBoxContainer)
++├─ TopBar / StatsLabel               今日错词、待复习数量
++├─ ModePanel / Margin / Body         模式选择
++│  ├─ MistakeButton / MistakeHint    错词复习
++│  └─ FullButton / FullHint          全量复习
++├─ SessionPanel / Margin / Scroll / Body
++│  ├─ SessionTop / ProgressLabel、EndButton
++│  ├─ SessionWord                    当前英文单词
++│  ├─ SessionHint
++│  ├─ Choices / KnowButton、UnknownButton
++│  ├─ SessionFeedback
++│  ├─ MeaningPanel                   单词 / 音标 / 释义 / 第一条例句
++│  └─ ContinueButton
++└─ ResultPanel / ResultTitle、ResultHint、BackButton
++```
++
++> 注：复习页的词义卡目前只展示单词、音标、释义与第一条例句，不包含近义词/词组/派生词。
++
++### 4.4 设置页 `SettingsView.tscn`
++
++```
++SettingsView (SettingsView.cs, VBoxContainer)
++├─ TopBar / Title
++└─ Body / Content / Scroll / ContentMargin / ContentBody
++   ├─ PreferencesSection
++   │  ├─ ReviewLimitRow / ReviewLimitOption     每日复习上限
++   │  └─ LearningOrderRow / LearningOrderOption 学习顺序
++   ├─ AiSection
++   │  ├─ FormGrid：BaseUrlInput、ApiKeyInput、ModelInput
++   │  ├─ HintLabel
++   │  └─ Buttons / SaveButton、StatusLabel
++   └─ BackgroundSection
++      ├─ BuiltInCarousel (BackgroundCarousel.cs)
++      │  ├─ Clip / Track                        横向缩略图页
++      │  ├─ PrevButton / NextButton
++      │  └─ PageLabel
++      ├─ BgModeRow / BackgroundModeOption       纯色 / 图片 / 内置
++      ├─ BgColorRow / BackgroundColorPicker
++      ├─ BgImageRow / BackgroundImagePathInput、BackgroundImageButton
++      └─ BgStatusLabel
++└─ BackgroundFileDialog                         选择本地图片
++```
++
++### 4.5 导入面板 `ImportPanel.tscn`
++
++```
++ImportPanel (ImportPanel.cs, Control)
++├─ Scrim                          半透明遮罩，点击不穿透
++└─ Center / Dialog / Margin / Body
++   ├─ FormatText                  标准 JSON 格式说明（只读）
++   ├─ FileRow / FilePathInput、ChooseFileButton
++   ├─ StatusLabel                 检测 / 导入结果
++   └─ Actions / DirectImportButton、AiConvertButton、CloseButton
++└─ FileDialog                     选择词典文件
++```
++
++### 4.6 词典结果卡片 `WordCard.tscn`
++
++```
++WordCard (WordCard.cs, PanelContainer)
++└─ Margin / Body
++   ├─ Header / HeadwordLabel、PhoneticLabel、AddToLearningButton
++   ├─ SensesContainer
++   ├─ SynonymsTitle / SynonymsLabel
++   ├─ PhrasesTitle / PhrasesContainer
++   ├─ ExamplesTitle / ExamplesContainer
++   └─ DerivativesTitle / DerivativesContainer
++```
++
++### 4.7 通用行 `EntryLine.tscn`
++
++```
++EntryLine (EntryLine.cs, VBoxContainer)
++├─ PrimaryLabel     主文本
++└─ SecondaryLabel   副文本（为空时隐藏）
++```
++
++---
++
++## 5. 数据模型与持久化
++
++### 5.1 数据模型（`DictionaryModels.cs`）
++
++| 类 | 字段 | 说明 |
++| --- | --- | --- |
++| `DictionarySense` | `Pos`、`Translation`、`Definition` | 词性、中文释义、英文释义 |
++| `DictionaryPhrase` | `Phrase`、`Meaning` | 词组搭配及中文含义 |
++| `DictionaryExample` | `En`、`Zh` | 英文例句与中文翻译 |
++| `DictionaryDerivative` | `Word`、`Meaning` | 派生词及中文含义 |
++| `DictionaryEntry` | `Headword`、`Phonetic`、`Senses`、`Synonyms`、`Phrases`、`Examples`、`Derivatives` | 一个完整词条 |
++| `DictionaryData` | `Entries`、`Queries`、`Words` | 本地词典文件结构（词条、查询缓存、学习词表） |
++| `DictionaryResponse` | `Entries`、`Error` | AI 返回 JSON 的解析结果 |
++| `JsonDefaults` | `Options` | camelCase、大小写不敏感、缩进输出 |
++
++学习数据（`LearningManager.cs`）：
++
++| 类 | 字段 | 说明 |
++| --- | --- | --- |
++| `LearningRecord` | `Headword`、`Round`、`Status`、`AddedAt`、`LearnedDate`、`ReviewDueDate`、`LastMistakeDate` | 单词、当前轮次、状态、加入时间、记住日期、下次复习日期、最近答错日期 |
++| `LearningData` | `Words` | 学习记录列表，对应 `learning.json` |
++
++### 5.2 持久化文件
++
++| 文件 | 写入方 | 内容 |
++| --- | --- | --- |
++| `user://settings.cfg` | `ApiConfig` | `api/base_url`、`api/api_key`、`api/model` |
++| `user://dictionary.json` | `DictionaryStore` | `entries`（小写词头 → 词条）、`queries`（方向:查询词 → 词头列表）、`words`（学习词表） |
++| `user://learning.json` | `LearningManager` | 全部 `LearningRecord` |
++| `user://review.cfg` | `ReviewConfig` | `review/daily_limit`、`learning/order` |
++| `user://appearance.cfg` | `AppearanceConfig` | `appearance/mode`、`background_color`、`image_name`、`builtin_path` |
++| `user://background.png` | `AppearanceConfig.ImportImage` | 用户导入图片的缩放缓存 |
++
++---
++
++## 6. 各脚本方法结构与调用关系
++
++> 记法：`→` 表示该方法内部调用了谁；`←` 表示该方法被谁触发或调用。
++
++### 6.1 `Main.cs`（主界面 Controller）
++
++职责：拼装页面、处理查询、页面切换、整页滑动手势、背景应用。
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 初始化自动加载引用；← Godot 生命周期。→ `AppearanceConfig.Changed += ApplyAppearance`、`ApplyAppearance()`、`CjkRegex.Compile()`、各按钮 `Pressed` 绑定、`AiDictionary.LookupSucceeded/LookupFailed` 订阅、`SwitchToPage(0, false)`、`ShowHint()` |
++| `OnSearchPressed()` | 读取输入并校验；← 搜索按钮 `Pressed`。→ `StartLookup()` |
++| `OnSearchTextSubmitted(string)` | 回车提交；← 输入框 `TextSubmitted`。→ `OnSearchPressed()` |
++| `StartLookup(string)` | 查询入口；← `OnSearchPressed()`。→ `DetectDirection()`、`ClearResults()`、`SetBusy()`、`DictionaryStore.Lookup()`、`RenderEntries()`（缓存命中）、`AiDictionary.Lookup()`（未命中） |
++| `DetectDirection(string)` | 按下拉框或中文字符判断方向；← `StartLookup()`。→ `CjkRegex.Search()` |
++| `OnLookupSucceeded(List<DictionaryEntry>)` | AI 查询成功；← `AiDictionary.LookupSucceeded`。→ `DictionaryStore.StoreResults()`、`SetBusy(false)`、`RenderEntries()` |
++| `OnLookupFailed(string)` | AI 查询失败；← `AiDictionary.LookupFailed`。→ `SetBusy(false)`、`ShowHint()` |
++| `SwitchToPage(int, bool)` | 切换页面并刷新目标页；← `_Ready()`、四个页签按钮、`FinishSwipe()`。→ `PageSwitcher.ShowPage()`、`LearningView.Refresh()` / `ReviewView.Refresh()` / `SettingsView.Refresh()` |
++| `_Input(InputEvent)` | 全局滑动识别；← Godot 输入回调。→ `BeginSwipe()`、`TrackSwipe()`、`FinishSwipe()` |
++| `BeginSwipe(Vector2)` | 记录滑动起点，排除背景轮播区域；← `_Input()`。→ `SettingsView.BuiltInCarouselNode.ContainsGlobalPoint()` |
++| `TrackSwipe(Vector2)` | 累计位移；← `_Input()` |
++| `FinishSwipe()` | 判断是否达到翻页阈值；← `_Input()`。→ `SwitchToPage()`（读取 `PageSwitcher.CurrentPage`、`IsAnimating`） |
++| `OnImportPressed()` | 打开导入面板；← 导入按钮 `Pressed`。→ `ImportPanel.OpenPanel()` |
++| `SetBusy(bool)` | 查询期间禁用输入；← `StartLookup()`、`OnLookupSucceeded()`、`OnLookupFailed()` |
++| `RenderEntries(List<DictionaryEntry>, string)` | 渲染结果卡片；← `StartLookup()`、`OnLookupSucceeded()`。→ `ClearResults()`、`WordCardScene.Instantiate()`、`WordCard.Bind()` |
++| `ShowHint(string)` | 显示提示标签；← `_Ready()`、`OnLookupFailed()`、`RenderEntries()` |
++| `ClearResults()` | 清空结果容器；← `StartLookup()`、`RenderEntries()` |
++| `ApplyAppearance()` | 应用背景图 / 背景色；← `_Ready()`、`AppearanceConfig.Changed`。→ `AppearanceConfig.LoadImageTexture()` |
++| `_ExitTree()` | 注销外观事件；← Godot 生命周期 |
++
++### 6.2 `PageSwitcher.cs`（页面切换器）
++
++职责：把四个页面横向平分到一条页面带上，通过平移 `StripNode` 完成切换动画。
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 收集 `StripNode` 下的页面并按索引设置锚点；← Godot 生命周期。→ `LayoutPages()` |
++| `_Notification(int)` | 尺寸变化时重新布局；← Godot 通知（`NotificationResized`）。→ `LayoutPages()` |
++| `LayoutPages()` | 设置页面带尺寸与位置，仅显示当前页；← `_Ready()`、`_Notification()`、`ShowPage()`、`FinishAnimation()` |
++| `ShowPage(int, bool)` | 对外切换入口；← `Main.SwitchToPage()`。→ `StopTween()`、`LayoutPages()`、`CreateTween()`（动画）、`FinishAnimation()`（动画结束回调） |
++| `FinishAnimation()` | 动画结束收尾；← 补间 `Finished`。→ `LayoutPages()` |
++| `StopTween()` | 终止进行中的补间；← `ShowPage()`、`_ExitTree()` |
++| `_ExitTree()` | 清理补间；← Godot 生命周期。→ `StopTween()` |
++
++### 6.3 `MaxWidthContainer.cs`（限宽居中容器）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_GetMinimumSize()` | 汇总子节点最小尺寸并加上边距；← Godot 布局系统 |
++| `_Notification(int)` | 在 `NotificationSortChildren` 时把唯一子节点限制到最大宽度并水平居中；← Godot 布局系统 |
++
++### 6.4 `ApiConfig.cs`（AI 接口配置）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 启动时读取配置；← Godot 生命周期。→ `LoadSettings()` |
++| `LoadSettings()` | 从 `settings.cfg` 读取地址 / 密钥 / 模型；← `_Ready()` |
++| `SaveSettings()` | 写回 `settings.cfg`；← `UpdateSettings()` |
++| `UpdateSettings(string, string, string)` | 更新内存配置并保存；← `SettingsView.OnSavePressed()`。→ `SaveSettings()` |
++| `IsConfigured()` | 地址与模型是否已填写；← `Main._Ready()`、`AiDictionary.SendRequest()`、`ImportPanel.OnFileSelected()`、`ImportPanel.OnAiConvertPressed()` |
++
++### 6.5 `AiDictionary.cs`（AI 查询与转换）
++
++职责：向 OpenAI 兼容接口发请求，解析响应并归一化词条；通过事件把结果交还调用方。
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 创建 `HttpRequest` 并订阅完成事件；← Godot 生命周期 |
++| `Lookup(string, string)` | 查询词条；← `Main.StartLookup()`。→ `BuildUserPrompt()`、`SendRequest(..., Lookup)` |
++| `ConvertDictionary(string)` | 转换任意词典文本；← `ImportPanel.OnAiConvertPressed()`。→ `SendRequest(..., Convert)` |
++| `SendRequest(string, RequestKind)` | 统一构造并发送 HTTP 请求；← `Lookup()`、`ConvertDictionary()`。→ `ApiConfig.IsConfigured()`、`BuildUrl()`、`HttpRequest.Request()`、`FailCurrent()`（失败） |
++| `FailCurrent(RequestKind, string)` | 按请求类型触发对应失败事件；← `SendRequest()`、`OnRequestCompleted()`。→ `ConversionFailed` / `LookupFailed` |
++| `BuildUrl(string)` | 补全 `/chat/completions`；← `SendRequest()` |
++| `BuildUserPrompt(string, string)` | 拼装查询提示词与目标 JSON 结构；← `Lookup()` |
++| `OnRequestCompleted(long, long, string[], byte[])` | 处理 HTTP 响应；← `HttpRequest.RequestCompleted`。→ `FailCurrent()`、`ExtractApiError()`、`ExtractContent()`、`ParseJsonText()`、`JsonSerializer.Deserialize()`、`NormalizeEntries()`、`ConversionSucceeded` / `LookupSucceeded` |
++| `ExtractContent(string)` | 从响应中取 `choices[0].message.content`；← `OnRequestCompleted()` |
++| `ExtractApiError(string)` | 提取错误信息并截断；← `OnRequestCompleted()` |
++| `ParseJsonText(string)` | 去掉 Markdown 代码块并截取首个 JSON 对象；← `OnRequestCompleted()` |
++| `NormalizeEntries(List<DictionaryEntry>)` | 词条清洗与空值剔除；← `OnRequestCompleted()`。→ `NormalizeSenses()`、`NormalizeStrings()`、`NormalizePhrases()`、`NormalizeExamples()`、`NormalizeDerivatives()` |
++| `NormalizeStrings / NormalizeSenses / NormalizePhrases / NormalizeExamples / NormalizeDerivatives` | 各字段逐项去空白；← `NormalizeEntries()` |
++
++### 6.6 `DictionaryStore.cs`（本地词典存储）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 启动时加载词典；← Godot 生命周期。→ `LoadStore()` |
++| `LoadStore()` | 读取 `dictionary.json`，旧数据缺词表时自动补全；← `_Ready()`。→ `NormalizeWordList()`、`AddLearningWordNoSave()`、`SaveStore()` |
++| `SaveStore()` | 序列化 `Entries` / `Queries` / `LearningWords`；← `LoadStore()`、`StoreResults()`、`ImportEntries()`、`EnsureLearningWord()` |
++| `MakeQueryKey(string, string)` | 生成 `方向:小写查询词` 键；← `Lookup()`、`StoreResults()` |
++| `Lookup(string, string)` | 先查查询缓存，再按词头直查；← `Main.StartLookup()`。→ `MakeQueryKey()` |
++| `StoreResults(string, string, List<DictionaryEntry>)` | 保存 AI 查询结果及查询索引；← `Main.OnLookupSucceeded()`。→ `MakeQueryKey()`、`SaveStore()` |
++| `HasWord(string)` | 词库中是否存在该词头；← `EnsureLearningWord()`、`WordCard.Bind()` 间接使用 `LearningManager.HasWord` 前的前置判断 |
++| `TryParseImport(string, out ..., out ...)` | 静态解析导入文件（数组 / `entries` 数组 / `entries` 对象 / 单词条）；← `ImportPanel.OnFileSelected()`。→ `NormalizeImportEntry()` |
++| `ImportEntries(List<DictionaryEntry>, out int, out int)` | 批量写入词库并追加学习词表；← `ImportPanel.OnDirectImportPressed()`、`ImportPanel.OnConversionSucceeded()`。→ `NormalizeImportEntry()`、`AddLearningWordNoSave()`、`SaveStore()` |
++| `EnsureLearningWord(string)` | 把词库中已有单词加入学习词表；← `WordCard.OnAddToLearningPressed()`。→ `HasWord()`、`AddLearningWordNoSave()`、`SaveStore()` |
++| `IsInLearningWords(string)` | 判断是否在学习词表中；← `LearningView.FindNextRecord()` |
++| `AddLearningWordNoSave(string)` | 去重并追加词表（不写盘）；← `LoadStore()`、`ImportEntries()`、`EnsureLearningWord()` |
++| `NormalizeWordList(List<string>)` | 词表去空白、去重；← `LoadStore()` |
++| `NormalizeImportEntry(DictionaryEntry)` | 校验并清洗导入词条；← `TryParseImport()`、`ImportEntries()` |
++
++### 6.7 `WordCard.cs`（词典结果卡片）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 获取自动加载单例并绑定“加入学习”按钮；← Godot 生命周期 |
++| `Bind(DictionaryEntry)` | 填充单词、音标、释义、近义词、词组、例句、派生词，更新按钮状态；← `Main.RenderEntries()`。→ `ClearContainer()`、`AddLine()`、`LearningManager.HasWord()` |
++| `AddLine(...)` | 实例化 `EntryLine` 并调用 `SetContent()`；← `Bind()`。→ `EntryLine.SetContent()` |
++| `ClearContainer(...)` | 清空容器子节点；← `Bind()` |
++| `OnAddToLearningPressed()` | 加入学习词表与学习记录；← 按钮 `Pressed`。→ `DictionaryStore.EnsureLearningWord()`、`LearningManager.AddWord()` |
++
++### 6.8 `EntryLine.cs`（通用文本行）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `SetContent(string, string, int, int)` | 设置主 / 副文本、字号与颜色，副文本为空时隐藏；← `WordCard.AddLine()`、`LearningView.AddLine()` |
++
++### 6.9 `ImportPanel.cs`（词典导入）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 获取单例、填充格式说明、绑定按钮与 AI 转换事件；← Godot 生命周期。→ `UpdateDialogMargins()` |
++| `UpdateDialogMargins()` | 窄屏铺满、宽屏限宽居中；← `_Ready()`、`Resized` |
++| `OpenPanel()` | 重置状态并显示面板；← `Main.OnImportPressed()`。→ `SetStatus()` |
++| `ClosePanel()` | 隐藏面板；← 关闭按钮 `Pressed` |
++| `OnChooseFilePressed()` | 弹出文件选择框；← 选择文件按钮 `Pressed` |
++| `OnFileSelected(string)` | 读取文件并尝试直接解析；← `FileDialog.FileSelected`。→ `DictionaryStore.TryParseImport()`、`ApiConfig.IsConfigured()`、`SetStatus()` |
++| `OnDirectImportPressed()` | 导入已解析词条；← 直接导入按钮 `Pressed`。→ `DictionaryStore.ImportEntries()`、`BuildImportSummary()`、`SetStatus()` |
++| `OnAiConvertPressed()` | 校验内容与配置后发起 AI 转换；← AI 转换按钮 `Pressed`。→ `ApiConfig.IsConfigured()`、`SetStatus()`、`AiDictionary.ConvertDictionary()` |
++| `OnConversionSucceeded(List<DictionaryEntry>)` | 转换成功后直接导入；← `AiDictionary.ConversionSucceeded`。→ `ImportEntries()`、`BuildImportSummary()`、`SetStatus()` |
++| `OnConversionFailed(string)` | 显示失败并恢复按钮；← `AiDictionary.ConversionFailed`。→ `SetStatus()` |
++| `BuildImportSummary(...)` | 生成“新增 / 更新 / 跳过”摘要；← `OnDirectImportPressed()`、`OnConversionSucceeded()` |
++| `SetStatus(string, Color)` | 统一设置状态文字与颜色；← 上述多个方法 |
++
++### 6.10 `LearningManager.cs`（学习进度与复习池）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 启动时加载学习记录；← Godot 生命周期。→ `Load()` |
++| `Load()` | 读取 `learning.json`，校验轮次与状态并去重；← `_Ready()` |
++| `Save()` | 写回 `learning.json`；← `AddWord()`、`SetRound()`、`MarkRemembered()`、`RecordMistake()`、`MarkReviewed()` |
++| `HasWord(string)` | 是否已有学习记录；← `WordCard.Bind()`。→ `FindRecord()` |
++| `AddWord(string)` | 新增学习记录（初始第 1 轮）；← `WordCard.OnAddToLearningPressed()`、`LearningView.FindNextRecord()`。→ `HasWord()`、`Save()` |
++| `GetLearningRecords()` | 返回所有“学习中”记录；← `LearningView.FindNextRecord()` |
++| `CountByStatus(string)` | 按状态计数；← `LearningView.UpdateStats()` |
++| `SetRound(string, int)` | 设置轮次并保持学习中；← `LearningView.OnRoundOneOptionPressed()`、`OnRoundTwoAnswer()`。→ `FindRecord()`、`Save()` |
++| `ResetToFirstRound(string)` | 重置到第 1 轮；← `LearningView` 各轮答错分支。→ `SetRound(..., 1)` |
++| `MarkRemembered(string)` | 标记已记住，记录学习日期并安排次日复习；← `LearningView.OnRoundThreeAnswer()`。→ `FindRecord()`、`TodayDate()`、`TomorrowDate()`、`Save()` |
++| `TodayDate()` | 返回 `yyyy-MM-dd`；← `GetMistakeRecords()`、`GetFullReviewRecords()`、`RecordMistake()`、`MarkReviewed()`、`MarkRemembered()` |
++| `TomorrowDate()` | 返回明天的 `yyyy-MM-dd`；← `MarkRemembered()`、`MarkReviewed()` |
++| `GetMistakeRecords()` | 今日答错的记录；← `LearningView.UpdateStats()`、`ReviewView.Refresh()`、`ReviewView.StartSession()`、`ReviewView.ShowCompletion()`。→ `TodayDate()` |
++| `GetFullReviewRecords()` | 已记住且到期的记录；← `ReviewView.Refresh()`、`StartSession()`、`ShowCompletion()`。→ `TodayDate()` |
++| `RecordMistake(string)` | 记录今日答错；← `LearningView` 各轮答错分支。→ `FindRecord()`、`TodayDate()`、`Save()` |
++| `MarkReviewed(string, bool)` | 完成一次复习，清理/记录错词并安排明日复习；← `ReviewView.OnAnswer()`。→ `FindRecord()`、`TodayDate()`、`TomorrowDate()`、`Save()` |
++| `FindRecord(string)` | 按单词（忽略大小写）查找记录；← `HasWord()`、`SetRound()`、`MarkRemembered()`、`RecordMistake()`、`MarkReviewed()` |
++
++### 6.11 `LearningView.cs`（学习页）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 收集选项按钮、绑定事件、获取单例、首次刷新；← Godot 生命周期。→ `Refresh()` |
++| `Refresh()` | 重置界面并取下一个单词；← `_Ready()`、`Main.SwitchToPage()`、`OnContinuePressed()`。→ `UpdateStats()`、`SetFeedback()`、`FindNextRecord()`、`ShowEmptyState()`、`RenderRound()` |
++| `UpdateStats()` | 刷新“待学习 / 已记住 / 今日错词”；← `Refresh()`、各答错分支。→ `BuildLearningCandidates()`、`LearningManager.CountByStatus()`、`LearningManager.GetMistakeRecords()` |
++| `FindNextRecord(out DictionaryEntry)` | 优先继续词表内未完成记录，否则按顺序/随机取新词；← `Refresh()`。→ `GetLearningRecords()`、`IsInLearningWords()`、`BuildLearningCandidates()`、`TryGetEntry()`、`AddWord()` |
++| `BuildLearningCandidates()` | 生成词表内未记住且有词条的候选列表；← `FindNextRecord()`、`UpdateStats()`。→ `TryGetEntry()` |
++| `TryGetEntry(string, out DictionaryEntry)` | 从小写键查词条；← `FindNextRecord()`、`BuildLearningCandidates()` |
++| `ShowEmptyState()` | 无词表 / 已学完提示；← `Refresh()` |
++| `RenderRound(int)` | 按轮次渲染；← `Refresh()`。→ `RenderRoundOne()` / `RenderRoundTwo()` / `RenderRoundThree()` |
++| `RenderRoundOne()` | 第 1 轮四选一；← `RenderRound()`。→ `GetPrimaryTranslation()`、`BuildOptions()` |
++| `OnRoundOneOptionPressed(Button)` | 判定答案并推进或重置；← 选项按钮 `Pressed`。→ `DisableAnswerButtons()`、`SetFeedback()`、`SetRound()` / `ResetToFirstRound()`、`RecordMistake()`、`HighlightCorrectOption()`、`UpdateStats()`、`ShowMeaningReveal()`、`ShowContinueButton()` |
++| `RenderRoundTwo()` | 第 2 轮看英文判断；← `RenderRound()`。→ `HideOptionsContainer()` |
++| `OnRoundTwoAnswer(bool)` | 处理第 2 轮作答；← `KnowButton` / `UnknownButton`（经 `OnChoicePressed`）。→ `SetRound()` / `ResetToFirstRound()`、`RecordMistake()`、`UpdateStats()`、`SetFeedback()`、`ShowMeaningReveal()`、`ShowContinueButton()` |
++| `RenderRoundThree()` | 第 3 轮看音标释义回想；← `RenderRound()`。→ `BuildDetailText()`、`HideOptionsContainer()` |
++| `OnRoundThreeAnswer(bool)` | 处理第 3 轮作答，记住或重置；← `OnChoicePressed()`。→ `MarkRemembered()` / `ResetToFirstRound()`、`RecordMistake()`、`UpdateStats()`、`SetFeedback()`、`ShowMeaningReveal()`、`ShowContinueButton()` |
++| `OnChoicePressed(bool)` | 根据当前轮次分发“认识/不认识”；← `KnowButton` / `UnknownButton` 的 `Pressed`。→ `OnRoundThreeAnswer()` / `OnRoundTwoAnswer()` |
++| `HideOptionsContainer()` | 隐藏选项、显示判断按钮；← `RenderRoundTwo()`、`RenderRoundThree()` |
++| `OnContinuePressed()` | 继续下一个单词；← `ContinueButton.Pressed`。→ `Refresh()` |
++| `ShowMeaningReveal()` | 展示完整词义卡（单词、音标、释义、近义词、词组、全部例句、派生词），空项隐藏；← 各轮答题处理。→ `BuildMeaningText()`、`ClearContainer()`、`AddLine()` |
++| `AddLine(...)` | 生成 `EntryLine` 行；← `ShowMeaningReveal()`。→ `EntryLine.SetContent()` |
++| `ClearContainer(...)` | 清空容器；← `ShowMeaningReveal()` |
++| `BuildMeaningText()` | 合并所有中文释义；← `ShowMeaningReveal()` |
++| `BuildOptions(string)` | 生成四选一干扰项与正确答案；← `RenderRoundOne()`。→ `GetPrimaryTranslation()`、`IsOverlapping()`、`Shuffle()` |
++| `BuildDetailText()` | 拼第 3 轮的音标 + 释义；← `RenderRoundThree()` |
++| `GetPrimaryTranslation(DictionaryEntry)` | 取词条第一条有效中文释义；← `RenderRoundOne()`、`BuildOptions()` |
++| `IsOverlapping(string, string)` | 判定两个释义是否语义重叠；← `BuildOptions()` |
++| `Shuffle<T>(List<T>)` | Fisher-Yates 洗牌；← `BuildOptions()` |
++| `HighlightCorrectOption()` | 标绿正确选项；← `OnRoundOneOptionPressed()` |
++| `DisableAnswerButtons()` | 禁用全部答题按钮；← 各轮答题处理 |
++| `SetFeedback(string, Color)` | 设置反馈文字与颜色；← 多个方法 |
++| `ShowContinueButton(string)` | 显示并设置继续按钮文字；← 各轮答题处理 |
++
++### 6.12 `ReviewConfig.cs`（复习 / 学习偏好）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 启动时加载配置；← Godot 生命周期。→ `Load()` |
++| `SetDailyLimit(int)` | 设置每日复习上限并保存；← `SettingsView.OnReviewLimitSelected()`。→ `Save()` |
++| `SetLearningOrder(int)` | 设置学习顺序并保存；← `SettingsView.OnLearningOrderSelected()`。→ `Save()` |
++| `Load()` | 读取 `review.cfg`；← `_Ready()` |
++| `Save()` | 写入 `review.cfg`；← 两个 Setter |
++
++### 6.13 `ReviewView.cs`（复习页）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 获取单例、绑定模式与答题按钮、首次刷新；← Godot 生命周期。→ `Refresh()` |
++| `Refresh()` | 回到模式选择并刷新统计；← `_Ready()`、`Main.SwitchToPage()`、`EndButton.Pressed`、`BackButton.Pressed`。→ `GetMistakeRecords()`、`GetFullReviewRecords()` |
++| `StartSession(ReviewMode)` | 构建复习队列并受每日上限约束；← 错词 / 全量按钮 `Pressed`。→ `GetMistakeRecords()` / `GetFullReviewRecords()`、`RenderCurrent()` |
++| `RenderCurrent()` | 展示当前单词、隐藏词义卡；← `StartSession()`、`OnContinuePressed()`。→ `FindCurrentEntry()`、`ShowCompletion()`、`SetFeedback()` |
++| `FindCurrentEntry()` | 跳过词库中缺失的词，找到当前词条；← `RenderCurrent()` |
++| `OnAnswer(bool)` | 记录复习结果并展示词义；← `KnowButton` / `UnknownButton` `Pressed`。→ `LearningManager.MarkReviewed()`、`SetFeedback()`、`ShowMeaningReveal()` |
++| `OnContinuePressed()` | 进入下一个或结束；← `ContinueButton.Pressed`。→ `ShowCompletion()`、`RenderCurrent()` |
++| `ShowCompletion()` | 显示本轮完成与统计；← `RenderCurrent()`、`OnContinuePressed()`。→ `GetMistakeRecords()`、`GetFullReviewRecords()` |
++| `ShowMeaningReveal()` | 展示单词 / 音标 / 释义 / 第一条例句；← `OnAnswer()`。→ `BuildMeaningText()`、`BuildExampleText()` |
++| `BuildMeaningText()` | 合并中文释义；← `ShowMeaningReveal()` |
++| `BuildExampleText()` | 取第一条例句；← `ShowMeaningReveal()` |
++| `SetFeedback(string, Color)` | 设置答题反馈；← `RenderCurrent()`、`OnAnswer()` |
++
++### 6.14 `SettingsView.cs`（设置页）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 获取单例、填充下拉项与内置背景、绑定事件；← Godot 生命周期。→ `BuildBuiltInList()` |
++| `BuildBuiltInOptions()` | 静态扫描 `assets/backgrounds/background_XX.jpg`；← 静态字段初始化。→ `ResourceLoader.Exists()` |
++| `BuildBuiltInList()` | 把背景列表交给轮播控件；← `_Ready()`。→ `BackgroundCarousel.SetItems()` |
++| `Refresh()` | 同步接口、偏好与外观控件；← `Main.SwitchToPage()`。→ `SyncReviewLimit()`、`SyncLearningOrder()`、`RefreshAppearance()` |
++| `SyncReviewLimit()` | 让下拉框匹配当前上限；← `Refresh()` |
++| `OnReviewLimitSelected(long)` | 保存复习上限；← 下拉框 `ItemSelected`。→ `ReviewConfig.SetDailyLimit()` |
++| `SyncLearningOrder()` | 让下拉框匹配当前学习顺序；← `Refresh()` |
++| `OnLearningOrderSelected(long)` | 保存学习顺序；← 下拉框 `ItemSelected`。→ `ReviewConfig.SetLearningOrder()` |
++| `RefreshAppearance()` | 同步背景控件；← `Refresh()`。→ `SyncModeSelection()`、`SyncBuiltInPressed()` |
++| `SyncModeSelection()` | 让背景模式下拉框匹配当前模式；← `RefreshAppearance()`、`OnModeSelected()` |
++| `SyncBuiltInPressed()` | 同步内置背景选中态；← `RefreshAppearance()`、多个背景操作。→ `BackgroundCarousel.SyncSelection()` |
++| `OnSavePressed()` | 校验并保存 AI 配置；← 保存按钮 `Pressed`。→ `ApiConfig.UpdateSettings()`、`ShowStatus()` |
++| `OnModeSelected(long)` | 切换纯色 / 图片 / 内置背景；← 背景模式下拉框 `ItemSelected`。→ `AppearanceConfig.SetMode()`、`SetBuiltInBackground()`、`ApplyBuiltIn()`、`SyncModeSelection()`、`SyncBuiltInPressed()`、`ShowStatus()` |
++| `ApplyBuiltIn(string)` | 应用内置背景；← `OnModeSelected()`、轮播 `BackgroundSelected`。→ `AppearanceConfig.SetBuiltInBackground()`、`SyncBuiltInPressed()`、`ShowStatus()` |
++| `OnColorChanged(Color)` | 应用纯色背景；← 颜色选择器 `ColorChanged`。→ `AppearanceConfig.SetColor()`、`SyncBuiltInPressed()`、`ShowStatus()` |
++| `OnChooseImagePressed()` | 打开图片选择框；← 选择图片按钮 `Pressed` |
++| `OnImageSelected(string)` | 导入并应用自定义图片；← `FileDialog.FileSelected`。→ `AppearanceConfig.ImportImage()`、`SyncBuiltInPressed()`、`ShowStatus()` |
++| `ShowStatus(Label, string, Color)` | 统一的设置状态提示；← 上述多个方法 |
++
++### 6.15 `AppearanceConfig.cs`（外观配置）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 启动时加载外观；← Godot 生命周期。→ `Load()` |
++| `Load()` | 读取 `appearance.cfg`，资源缺失时回退纯色；← `_Ready()` |
++| `Save()` | 写入 `appearance.cfg`；← 各 Setter 与 `ImportImage()` |
++| `SetMode(string)` | 切换背景模式；← `SettingsView.OnModeSelected()`。→ `Save()`、`Changed` |
++| `SetColor(Color)` | 应用纯色并切换模式；← `SettingsView.OnColorChanged()`。→ `Save()`、`Changed` |
++| `SetBuiltInBackground(string)` | 校验并应用内置背景；← `SettingsView.OnModeSelected()`、`ApplyBuiltIn()`。→ `Save()`、`Changed` |
++| `ImportImage(string)` | 读图、限制尺寸、缓存为 `background.png`；← `SettingsView.OnImageSelected()`。→ `Save()`、`Changed` |
++| `LoadImageTexture()` | 按当前模式加载纹理；← `Main.ApplyAppearance()` |
++
++### 6.16 `BackgroundCarousel.cs`（内置背景横向翻页）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 绑定箭头、尺寸变化并首次布局；← Godot 生命周期。→ `ApplyLayout()` |
++| `_Input(InputEvent)` | 处理触摸 / 鼠标拖拽翻页；← Godot 输入回调。→ `BeginDrag()`、`TrackDrag()`、`FinishDrag()` |
++| `ContainsGlobalPoint(Vector2)` | 判断坐标是否落在裁剪区内；← `Main.BeginSwipe()`、`BeginDrag()` |
++| `SetItems(IEnumerable<...>)` | 按每页数量创建缩略图按钮；← `SettingsView.BuildBuiltInList()`。→ `CreateSelectedStyle()`、`ApplyLayout()`、`SyncSelection()`、`SyncButtons()` |
++| `SyncSelection(string)` | 同步选中缩略图；← `SetItems()`、`SettingsView.SyncBuiltInPressed()` |
++| `CreateSelectedStyle()` | 生成选中态样式；← `SetItems()` |
++| `ApplyLayout()` | 设置每页尺寸、页面带宽度与位置；← `_Ready()`、`SetItems()`、`ShowPage 类似逻辑`。→ `StopTween()`、`SyncButtons()` |
++| `GoTo(int)` | 翻到指定页并播放动画；← 箭头按钮、`FinishDrag()`。→ `SyncButtons()`、`StopTween()`、`CreateTween()` |
++| `SyncButtons()` | 更新箭头禁用态与页码；← `ApplyLayout()`、`SetItems()`、`GoTo()` |
++| `BeginDrag(Vector2)` | 记录拖拽起点；← `_Input()`。→ `ContainsGlobalPoint()` |
++| `TrackDrag(Vector2)` | 累计水平拖拽距离；← `_Input()` |
++| `FinishDrag()` | 达到阈值时翻页；← `_Input()`。→ `GoTo()` |
++| `StopTween()` | 终止翻页动画；← `ApplyLayout()`、`GoTo()`、`_ExitTree()` |
++| `_ExitTree()` | 清理动画；← Godot 生命周期。→ `StopTween()` |
++
++### 6.17 `WindowEffects.cs`（Windows 窗口特效）
++
++| 方法 | 说明与调用关系 |
++| --- | --- |
++| `_Ready()` | 仅 Windows 生效：开启透明窗口、亚克力模糊、深色标题栏、圆角；← Godot 生命周期。→ `ApplyAcrylic()`、`ApplyWindowLook()` |
++| `ApplyAcrylic(IntPtr)` | 通过 `SetWindowCompositionAttribute` 设置亚克力模糊；← `_Ready()` |
++| `ApplyWindowLook(IntPtr)` | 通过 `DwmSetWindowAttribute` 设置深色标题栏与圆角；← `_Ready()` |
++
++### 6.18 `DictionaryModels.cs`（数据模型）
++
++无方法，仅定义第 5.1 节所列的数据类与 `JsonDefaults.Options`。
++
++---
++
++## 7. 关键业务流程调用链
++
++### 7.1 启动
++
++```
++Godot 加载自动加载单例
++  ApiConfig._Ready → LoadSettings
++  DictionaryStore._Ready → LoadStore
++  LearningManager._Ready → Load
++  AppearanceConfig._Ready → Load
++  ReviewConfig._Ready → Load
++  WindowEffects._Ready → ApplyAcrylic / ApplyWindowLook
++加载 Main.tscn
++  Main._Ready
++    → ApplyAppearance (AppearanceConfig.LoadImageTexture)
++    → 绑定按钮与 AiDictionary 事件
++    → SwitchToPage(0, false) → PageSwitcher.ShowPage → LayoutPages
++  LearningView._Ready → Refresh
++  ReviewView._Ready → Refresh
++  SettingsView._Ready → BuildBuiltInList → BackgroundCarousel.SetItems
++  ImportPanel._Ready → UpdateDialogMargins
++```
++
++### 7.2 词典查询
++
++```
++Main.OnSearchPressed / OnSearchTextSubmitted
++  → Main.StartLookup
++      → DetectDirection
++      → ClearResults / SetBusy(true)
++      → DictionaryStore.Lookup
++          ├─ 命中 → RenderEntries → WordCard.Bind
++          └─ 未命中 → AiDictionary.Lookup
++                        → SendRequest → HttpRequest.Request
++                        → OnRequestCompleted
++                            → ParseJsonText → NormalizeEntries
++                            → LookupSucceeded 事件
++                               → Main.OnLookupSucceeded
++                                   → DictionaryStore.StoreResults ← 写入缓存
++                                   → RenderEntries → WordCard.Bind
++```
++
++### 7.3 词典导入
++
++```
++Main.OnImportPressed → ImportPanel.OpenPanel
++选择文件 → OnFileSelected
++  → DictionaryStore.TryParseImport
++      ├─ 成功 → 显示“直接导入”按钮 → OnDirectImportPressed
++      │            → DictionaryStore.ImportEntries（写词库 + 学习词表）
++      └─ 失败 → 显示“AI 转换”按钮 → OnAiConvertPressed
++                   → AiDictionary.ConvertDictionary
++                   → OnRequestCompleted → ConversionSucceeded
++                   → ImportPanel.OnConversionSucceeded
++                       → DictionaryStore.ImportEntries
++```
++
++### 7.4 学习三轮
++
++```
++LearningView.Refresh
++  → FindNextRecord（继续未完成记录 / 顺序或随机取新词）
++  → RenderRound
++      ├─ 第 1 轮：RenderRoundOne → BuildOptions
++      │    答题 → OnRoundOneOptionPressed
++      │       ├─ 正确 → LearningManager.SetRound(2)
++      │       └─ 错误 → ResetToFirstRound + RecordMistake
++      ├─ 第 2 轮：RenderRoundTwo
++      │    答题 → OnChoicePressed → OnRoundTwoAnswer
++      │       ├─ 认识 → SetRound(3)
++      │       └─ 不认识 → ResetToFirstRound + RecordMistake
++      └─ 第 3 轮：RenderRoundThree → BuildDetailText
++           答题 → OnChoicePressed → OnRoundThreeAnswer
++              ├─ 认识 → MarkRemembered（次日进复习池）
++              └─ 不认识 → ResetToFirstRound + RecordMistake
++  每次作答后：
++      ShowMeaningReveal（完整词义卡）
++      ShowContinueButton（继续 / 下一个单词）
++      Continue → OnContinuePressed → Refresh
++```
++
++### 7.5 复习
++
++```
++Main.SwitchToPage(2) → ReviewView.Refresh
++  → LearningManager.GetMistakeRecords / GetFullReviewRecords
++选择模式 → StartSession
++  → 构建队列（去重，按 DailyLimit 截断）
++  → RenderCurrent → FindCurrentEntry
++      → OnAnswer
++          → LearningManager.MarkReviewed
++          → ShowMeaningReveal
++          → ContinueButton
++              → OnContinuePressed
++                  ├─ 还有单词 → RenderCurrent
++                  └─ 结束 → ShowCompletion
++```
++
++### 7.6 设置与背景
++
++```
++Main.SwitchToPage(3) → SettingsView.Refresh
++  接口：OnSavePressed → ApiConfig.UpdateSettings
++  偏好：OnReviewLimitSelected → ReviewConfig.SetDailyLimit
++        OnLearningOrderSelected → ReviewConfig.SetLearningOrder
++  背景：OnModeSelected / OnColorChanged / OnImageSelected / ApplyBuiltIn
++        → AppearanceConfig.SetMode / SetColor / ImportImage / SetBuiltInBackground
++        → AppearanceConfig.Changed 事件
++        → Main.ApplyAppearance（全局背景实时刷新）
++  内置背景翻页：
++        BackgroundCarousel 箭头或拖拽 → GoTo
++        BackgroundCarousel.BackgroundSelected 事件 → SettingsView.ApplyBuiltIn
++```
++
++### 7.7 页面切换与整页滑动
++
++```
++底部页签 Pressed → Main.SwitchToPage(index)
++全局手势：
++  Main._Input → BeginSwipe / TrackSwipe / FinishSwipe
++      → SwitchToPage(CurrentPage ± 1)
++      → PageSwitcher.ShowPage(index, animate)
++          → 补间动画 StripNode.position:x
++          → FinishAnimation → LayoutPages（隐藏非当前页）
++```
++
++---
++
++## 8. 依赖关系总览
++
++```
++Main
++ ├─ PageSwitcher
++ ├─ ImportPanel ──→ AiDictionary ──→ ApiConfig
++ ├─ WordCard ──→ DictionaryStore / LearningManager
++ ├─ LearningView ──→ LearningManager / DictionaryStore / ReviewConfig
++ ├─ ReviewView ──→ LearningManager / DictionaryStore / ReviewConfig
++ └─ SettingsView ──→ ApiConfig / AppearanceConfig / ReviewConfig
++                     BackgroundCarousel ← SettingsView
++AppearanceConfig.Changed ──→ Main.ApplyAppearance
++AiDictionary.LookupSucceeded / LookupFailed ──→ Main
++AiDictionary.ConversionSucceeded / ConversionFailed ──→ ImportPanel
++BackgroundCarousel.BackgroundSelected ──→ SettingsView
++```
++
++约定要点：
++
++1. UI 节点在场景中搭建，脚本通过 `[Export]` 属性接收引用。
++2. 跨页面共享状态放在自动加载单例中，场景脚本只负责展示与交互。
++3. 所有写操作（词典、学习、偏好、外观）都会立即持久化到 `user://`。
++4. 事件用于解耦异步 AI 请求与 UI，以及外观变更的全局广播。
++

@@ -1,0 +1,529 @@
+[gd_scene format=3 uid="uid://10ykr58xfq5l"]
+
+[ext_resource type="Script" uid="uid://c7gsjudd1phn6" path="res://scripts/SettingsView.cs" id="1_settings"]
+[ext_resource type="Script" uid="uid://bpvu7l4fpn5k3" path="res://scripts/BackgroundCarousel.cs" id="2_carousel"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.105882, 0.12549, 0.160784, 0.58)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="SettingsView" type="VBoxContainer" unique_id=216724860 node_paths=PackedStringArray("BaseUrlInputNode", "ApiKeyInputNode", "ModelInputNode", "SaveButtonNode", "HintLabelNode", "StatusLabelNode", "BuiltInCarouselNode", "BgModeOptionNode", "BgColorPickerNode", "BgImagePathInputNode", "BgChooseImageButtonNode", "BgStatusLabelNode", "ReviewModeOptionNode", "ReviewDelayOptionNode", "ReviewDelayHoursRowNode", "ReviewDelayHoursNode", "ReviewLimitOptionNode", "LearningOrderOptionNode", "ShowEnglishDefinitionCheckBoxNode", "CurrentDictionaryLabelNode", "ProgressLabelNode", "ProgressSliderNode", "IncludeMyDictionaryCheckBoxNode", "DictionaryListContainerNode")]
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+script = ExtResource("1_settings")
+BaseUrlInputNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid/BaseUrlInput")
+ApiKeyInputNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid/ApiKeyInput")
+ModelInputNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid/ModelInput")
+SaveButtonNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/AiSection/Buttons/SaveButton")
+HintLabelNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/AiSection/HintLabel")
+StatusLabelNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/AiSection/StatusLabel")
+BuiltInCarouselNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BuiltInCarousel")
+BgModeOptionNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgModeRow/BackgroundModeOption")
+BgColorPickerNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgColorRow/BackgroundColorPicker")
+BgImagePathInputNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgImageRow/BackgroundImagePathInput")
+BgChooseImageButtonNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgImageRow/BackgroundImageButton")
+BgStatusLabelNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgStatusLabel")
+ReviewModeOptionNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewModeRow/ReviewModeOption")
+ReviewDelayOptionNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayRow/ReviewDelayOption")
+ReviewDelayHoursRowNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayHoursRow")
+ReviewDelayHoursNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayHoursRow/ReviewDelayHours")
+ReviewLimitOptionNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewLimitRow/ReviewLimitOption")
+LearningOrderOptionNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/LearningOrderRow/LearningOrderOption")
+ShowEnglishDefinitionCheckBoxNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ShowEnglishDefinitionCheckBox")
+CurrentDictionaryLabelNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskCurrentRow/CurrentDictionaryLabel")
+ProgressLabelNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow/TaskProgressHeader/TaskProgressLabel")
+ProgressSliderNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow/TaskProgressSlider")
+IncludeMyDictionaryCheckBoxNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskIncludeCheckBox")
+DictionaryListContainerNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryList")
+
+[node name="TopBar" type="HBoxContainer" parent="." unique_id=1983386685]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="TopBar" unique_id=44694215]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 18
+text = "设置"
+
+[node name="Spacer" type="Control" parent="TopBar" unique_id=270542529]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Body" type="VBoxContainer" parent="." unique_id=110133328]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="Content" type="PanelContainer" parent="Body" unique_id=515563057]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Scroll" type="ScrollContainer" parent="Body/Content" unique_id=1751754934]
+layout_mode = 2
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="ContentMargin" type="MarginContainer" parent="Body/Content/Scroll" unique_id=1487006719]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="ContentBody" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin" unique_id=108977004]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 28
+
+[node name="PreferencesSection" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=394971630]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PrefTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1407096234]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "偏好设置"
+
+[node name="PrefDescription" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=330417055]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "复习与显示相关的偏好设置，修改后立即生效。"
+autowrap_mode = 3
+
+[node name="ReviewModeRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1834720551]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ReviewModeLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewModeRow" unique_id=52420873]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "复习模式"
+
+[node name="ReviewModeOption" type="OptionButton" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewModeRow" unique_id=1824983013]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+tooltip_text = "错词复习只复习已到复习时间的错词；全量复习按到期时间复习已记住的单词"
+
+[node name="ReviewDelayRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1533874029]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ReviewDelayLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayRow" unique_id=1608238671]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "复习开始时间"
+
+[node name="ReviewDelayOption" type="OptionButton" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayRow" unique_id=420115683]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+tooltip_text = "答错或完成学习后，间隔多久才进入复习队列"
+
+[node name="ReviewDelayHoursRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1069247357]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ReviewDelayHoursLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayHoursRow" unique_id=497310812]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "自定义时长"
+
+[node name="ReviewDelayHours" type="SpinBox" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewDelayHoursRow" unique_id=1579203446]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 40)
+layout_mode = 2
+min_value = 0.5
+max_value = 240.0
+step = 0.5
+value = 1.0
+suffix = " 小时"
+
+[node name="ReviewLimitRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1623209386]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="ReviewLimitLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewLimitRow" unique_id=2018590219]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "每日复习上限"
+
+[node name="ReviewLimitOption" type="OptionButton" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/ReviewLimitRow" unique_id=309794743]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+
+[node name="LearningOrderRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=905181805]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="LearningOrderLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/LearningOrderRow" unique_id=580657152]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "学习顺序"
+
+[node name="LearningOrderOption" type="OptionButton" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection/LearningOrderRow" unique_id=2140767891]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+
+[node name="ShowEnglishDefinitionCheckBox" type="CheckBox" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1947308122]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "开启后在词条释义下方显示英文释义说明"
+text = "显示英文释义说明"
+
+[node name="PrefHint" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/PreferencesSection" unique_id=1780096059]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541176, 0.580392, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+text = "每日复习上限控制每次复习的单词数量；学习顺序决定学习页从词典词表中取词的方式；英文释义说明控制词条详情里是否显示释义下方的英文解释。"
+autowrap_mode = 3
+
+[node name="PrefSeparator" type="HSeparator" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=974854372]
+layout_mode = 2
+
+[node name="TaskSection" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=1099274454]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TaskTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=482891862]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "学习任务"
+
+[node name="TaskDescription" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1203899425]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "管理已导入的词典与学习进度。点击词典可切换当前词典，长按词典可重命名、查看单词目录或删除。"
+autowrap_mode = 3
+
+[node name="TaskCurrentRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1352638582]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TaskCurrentLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskCurrentRow" unique_id=1584144075]
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+text = "正在进行的词典"
+
+[node name="CurrentDictionaryLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskCurrentRow" unique_id=1589776248]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 16
+text = "暂无词典"
+autowrap_mode = 3
+
+[node name="TaskProgressRow" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=457085883]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TaskProgressHeader" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow" unique_id=1800118104]
+layout_mode = 2
+
+[node name="TaskProgressTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow/TaskProgressHeader" unique_id=72798842]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "学习进度"
+
+[node name="TaskProgressLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow/TaskProgressHeader" unique_id=1791451096]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "0 / 0 词 · 0%"
+
+[node name="TaskProgressSlider" type="HSlider" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow" unique_id=244857294]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+size_flags_horizontal = 3
+editable = false
+
+[node name="TaskIncludeCheckBox" type="CheckBox" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1712033557]
+unique_name_in_owner = true
+layout_mode = 2
+tooltip_text = "开启后，学习当前词典时也会把「我的词典」里的星标单词一起加入"
+text = "学习时包含「我的词典」"
+
+[node name="TaskListTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=89651465]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "导入的词典"
+
+[node name="DictionaryList" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1232132091]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="TaskHint" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1081822201]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541176, 0.580392, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+text = "学习进度按已记住的单词统计；已学单词保存在全局学习池中，更换或删除词典都不会重新学习。"
+autowrap_mode = 3
+
+[node name="TaskSeparator" type="HSeparator" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=1534208993]
+layout_mode = 2
+
+[node name="AiSection" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=628638062]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SectionTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection" unique_id=402055074]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "AI 接口设置"
+
+[node name="Description" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection" unique_id=1429137339]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "支持 OpenAI 兼容的 Chat Completions 接口，例如 OpenAI、DeepSeek、通义千问、Ollama 等。"
+autowrap_mode = 3
+
+[node name="FormGrid" type="GridContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection" unique_id=591615415]
+layout_mode = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 12
+
+[node name="UrlLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid" unique_id=205715226]
+layout_mode = 2
+text = "接口地址"
+
+[node name="BaseUrlInput" type="LineEdit" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid" unique_id=1132430784]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "https://api.openai.com/v1"
+
+[node name="KeyLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid" unique_id=1778306497]
+layout_mode = 2
+text = "API Key"
+
+[node name="ApiKeyInput" type="LineEdit" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid" unique_id=2100125169]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "本地模型可以留空"
+secret = true
+
+[node name="ModelLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid" unique_id=1979636924]
+layout_mode = 2
+text = "模型名称"
+
+[node name="ModelInput" type="LineEdit" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/FormGrid" unique_id=2107274683]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "gpt-4o-mini"
+
+[node name="HintLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection" unique_id=1070643128]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541176, 0.580392, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+text = "API Key 只保存在本机 user://settings.cfg 中，不会上传到其他位置。"
+autowrap_mode = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection" unique_id=268956045]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ButtonSpacer" type="Control" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/Buttons" unique_id=725972394]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SaveButton" type="Button" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection/Buttons" unique_id=130959920]
+custom_minimum_size = Vector2(120, 40)
+layout_mode = 2
+text = "保存设置"
+
+[node name="StatusLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/AiSection" unique_id=895960960]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Separator" type="HSeparator" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=369770485]
+layout_mode = 2
+
+[node name="BackgroundSection" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody" unique_id=1129645791]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BgTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=911888751]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "背景"
+
+[node name="BgDescription" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=125265099]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "可以选内置背景、设置纯色背景，或导入一张图片作为背景。选择颜色会自动切换到纯色模式，选择图片会自动切换到图片模式。"
+autowrap_mode = 1
+
+[node name="BgBuiltInLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=507074066]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 16
+text = "内置背景"
+
+[node name="BuiltInCarousel" type="Control" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=2084219235 node_paths=PackedStringArray("ClipNode", "TrackNode", "PrevButtonNode", "NextButtonNode", "PageLabelNode")]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+script = ExtResource("2_carousel")
+ClipNode = NodePath("Clip")
+TrackNode = NodePath("Clip/Track")
+PrevButtonNode = NodePath("PrevButton")
+NextButtonNode = NodePath("NextButton")
+PageLabelNode = NodePath("PageLabel")
+
+[node name="Clip" type="Control" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BuiltInCarousel" unique_id=761860701]
+clip_contents = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Track" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BuiltInCarousel/Clip" unique_id=2037974772]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="PrevButton" type="Button" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BuiltInCarousel" unique_id=458871645]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 4.0
+offset_top = -17.0
+offset_right = 38.0
+offset_bottom = 17.0
+grow_vertical = 2
+tooltip_text = "上一页"
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_font_sizes/font_size = 26
+text = "‹"
+flat = true
+
+[node name="NextButton" type="Button" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BuiltInCarousel" unique_id=699094801]
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -38.0
+offset_top = -17.0
+offset_right = -4.0
+offset_bottom = 17.0
+grow_horizontal = 0
+grow_vertical = 2
+tooltip_text = "下一页"
+focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_font_sizes/font_size = 26
+text = "›"
+flat = true
+
+[node name="PageLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BuiltInCarousel" unique_id=1384109261]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -94.0
+offset_top = -22.0
+offset_right = -6.0
+theme_override_colors/font_color = Color(1, 1, 1, 0.65)
+theme_override_font_sizes/font_size = 12
+text = "第 1 / 1 页"
+horizontal_alignment = 2
+
+[node name="BgModeRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=685863960]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BgModeLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgModeRow" unique_id=23899626]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "背景类型"
+
+[node name="BackgroundModeOption" type="OptionButton" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgModeRow" unique_id=1509506098]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+
+[node name="BgColorRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=650384589]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="BgColorLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgColorRow" unique_id=2061295545]
+custom_minimum_size = Vector2(80, 0)
+layout_mode = 2
+text = "背景颜色"
+
+[node name="BackgroundColorPicker" type="ColorPickerButton" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgColorRow" unique_id=1416155803]
+custom_minimum_size = Vector2(180, 40)
+layout_mode = 2
+color = Color(0.0745098, 0.0823529, 0.0980392, 0.45)
+
+[node name="BgImageRow" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=2018719027]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BgImageLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgImageRow" unique_id=1720900582]
+layout_mode = 2
+text = "背景图片"
+
+[node name="BackgroundImagePathInput" type="LineEdit" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgImageRow" unique_id=1117833082]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "还没有导入图片"
+editable = false
+
+[node name="BackgroundImageButton" type="Button" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection/BgImageRow" unique_id=765776568]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "选择图片"
+
+[node name="BgHintLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=1721500296]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541176, 0.580392, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+text = "图片会被复制到本机 user://background.png，原图片移动或删除不会影响背景显示。"
+autowrap_mode = 3
+
+[node name="BgStatusLabel" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/BackgroundSection" unique_id=127176184]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3

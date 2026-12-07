@@ -1,0 +1,130 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/FilePicker.cs" id="1_picker"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.105882, 0.12549, 0.160784, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="FilePicker" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "TitleLabelNode", "UpButtonNode", "PathInputNode", "ItemsNode", "HintLabelNode", "CancelButtonNode", "SelectButtonNode")]
+layer = 21
+visible = false
+script = ExtResource("1_picker")
+OverlayNode = NodePath("Overlay")
+ScrimNode = NodePath("Overlay/Scrim")
+CenterNode = NodePath("Overlay/Center")
+TitleLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Title")
+UpButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/PathRow/UpButton")
+PathInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/PathRow/PathInput")
+ItemsNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Items")
+HintLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Hint")
+CancelButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Footer/CancelButton")
+SelectButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Footer/SelectButton")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="Center" type="MarginContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Overlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Dialog" type="PanelContainer" parent="Overlay/Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/VBox/Dialog"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 18
+
+[node name="Body" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "选择文件"
+
+[node name="PathRow" type="HBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="UpButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/PathRow"]
+custom_minimum_size = Vector2(42, 40)
+layout_mode = 2
+text = "↑"
+tooltip_text = "上一级目录"
+
+[node name="PathInput" type="LineEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body/PathRow"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "输入目录路径后按回车跳转"
+
+[node name="Items" type="ItemList" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+custom_minimum_size = Vector2(0, 380)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Hint" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.541176, 0.580392, 0.658824, 1)
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 3
+
+[node name="Footer" type="HBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="CancelButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/Footer"]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "取消"
+
+[node name="SelectButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/Footer"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+text = "选择"

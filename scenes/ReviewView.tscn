@@ -1,0 +1,247 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ReviewView.cs" id="1_review"]
+[ext_resource type="PackedScene" path="res://scenes/WordDetail.tscn" id="2_detail"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.105882, 0.12549, 0.160784, 0.58)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+
+[node name="ReviewView" type="VBoxContainer" node_paths=PackedStringArray("StatsLabelNode", "SessionPanelNode", "ProgressLabelNode", "EndButtonNode", "SessionWordLabelNode", "SessionHintLabelNode", "DetailLabelNode", "OptionsContainerNode", "OptionButton1Node", "OptionButton2Node", "OptionButton3Node", "OptionButton4Node", "ChoicesContainerNode", "KnowButtonNode", "UnknownButtonNode", "SessionFeedbackLabelNode", "MeaningPanelNode", "ContinueButtonNode", "ResultPanelNode", "ResultTitleNode", "ResultHintNode", "BackButtonNode")]
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+script = ExtResource("1_review")
+StatsLabelNode = NodePath("TopBar/StatsLabel")
+SessionPanelNode = NodePath("SessionPanel")
+ProgressLabelNode = NodePath("SessionPanel/Margin/Scroll/Body/SessionTop/ProgressLabel")
+EndButtonNode = NodePath("SessionPanel/Margin/Scroll/Body/SessionTop/EndButton")
+SessionWordLabelNode = NodePath("SessionPanel/Margin/Scroll/Body/SessionWord")
+SessionHintLabelNode = NodePath("SessionPanel/Margin/Scroll/Body/SessionHint")
+DetailLabelNode = NodePath("SessionPanel/Margin/Scroll/Body/DetailLabel")
+OptionsContainerNode = NodePath("SessionPanel/Margin/Scroll/Body/Options")
+OptionButton1Node = NodePath("SessionPanel/Margin/Scroll/Body/Options/OptionButton1")
+OptionButton2Node = NodePath("SessionPanel/Margin/Scroll/Body/Options/OptionButton2")
+OptionButton3Node = NodePath("SessionPanel/Margin/Scroll/Body/Options/OptionButton3")
+OptionButton4Node = NodePath("SessionPanel/Margin/Scroll/Body/Options/OptionButton4")
+ChoicesContainerNode = NodePath("SessionPanel/Margin/Scroll/Body/Choices")
+KnowButtonNode = NodePath("SessionPanel/Margin/Scroll/Body/Choices/KnowButton")
+UnknownButtonNode = NodePath("SessionPanel/Margin/Scroll/Body/Choices/UnknownButton")
+SessionFeedbackLabelNode = NodePath("SessionPanel/Margin/Scroll/Body/SessionFeedback")
+MeaningPanelNode = NodePath("SessionPanel/Margin/Scroll/Body/MeaningPanel")
+ContinueButtonNode = NodePath("SessionPanel/Margin/Scroll/Body/ContinueButton")
+ResultPanelNode = NodePath("ResultPanel")
+ResultTitleNode = NodePath("ResultPanel/ResultTitle")
+ResultHintNode = NodePath("ResultPanel/ResultHint")
+BackButtonNode = NodePath("ResultPanel/BackButton")
+
+[node name="TopBar" type="HBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="TopBar"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 18
+text = "复习"
+
+[node name="Spacer" type="Control" parent="TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="StatsLabel" type="Label" parent="TopBar"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "错词 0 · 待复习 0"
+
+[node name="SessionPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="Margin" type="MarginContainer" parent="SessionPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="Scroll" type="ScrollContainer" parent="SessionPanel/Margin"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="Body" type="VBoxContainer" parent="SessionPanel/Margin/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="SessionTop" type="HBoxContainer" parent="SessionPanel/Margin/Scroll/Body"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ProgressLabel" type="Label" parent="SessionPanel/Margin/Scroll/Body/SessionTop"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
+theme_override_font_sizes/font_size = 14
+text = "第 1 / 1 个"
+
+[node name="Spacer" type="Control" parent="SessionPanel/Margin/Scroll/Body/SessionTop"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="EndButton" type="Button" parent="SessionPanel/Margin/Scroll/Body/SessionTop"]
+unique_name_in_owner = true
+layout_mode = 2
+focus_mode = 0
+flat = true
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 13
+text = "结束复习"
+
+[node name="SessionWord" type="Label" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 42
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="SessionHint" type="Label" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+text = "看英文回想中文，然后选择是否认识。"
+
+[node name="DetailLabel" type="Label" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Options" type="VBoxContainer" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OptionButton1" type="Button" parent="SessionPanel/Margin/Scroll/Body/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "选项 1"
+autowrap_mode = 3
+
+[node name="OptionButton2" type="Button" parent="SessionPanel/Margin/Scroll/Body/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "选项 2"
+autowrap_mode = 3
+
+[node name="OptionButton3" type="Button" parent="SessionPanel/Margin/Scroll/Body/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "选项 3"
+autowrap_mode = 3
+
+[node name="OptionButton4" type="Button" parent="SessionPanel/Margin/Scroll/Body/Options"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "选项 4"
+autowrap_mode = 3
+
+[node name="Choices" type="VBoxContainer" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="KnowButton" type="Button" parent="SessionPanel/Margin/Scroll/Body/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.498039, 0.823529, 0.541176, 1)
+theme_override_font_sizes/font_size = 18
+text = "认识"
+
+[node name="UnknownButton" type="Button" parent="SessionPanel/Margin/Scroll/Body/Choices"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.545098, 0.509804, 1)
+theme_override_font_sizes/font_size = 18
+text = "不认识"
+
+[node name="SessionFeedback" type="Label" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 16
+autowrap_mode = 3
+
+[node name="MeaningPanel" parent="SessionPanel/Margin/Scroll/Body" instance=ExtResource("2_detail")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ContinueButton" type="Button" parent="SessionPanel/Margin/Scroll/Body"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "继续"
+
+[node name="ResultPanel" type="VBoxContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="ResultTitle" type="Label" parent="ResultPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 1
+text = "本轮复习完成"
+
+[node name="ResultHint" type="Label" parent="ResultPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="BackButton" type="Button" parent="ResultPanel"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "重新检查"

@@ -1,0 +1,127 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/GlassDialog.cs" id="1_dialog"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dialog"]
+bg_color = Color(0.105882, 0.12549, 0.160784, 0.66)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 0.12)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[node name="GlassDialog" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "TitleLabelNode", "MessageLabelNode", "InputNode", "ListItemsNode", "OptionsNode", "CancelButtonNode", "PrimaryButtonNode")]
+layer = 20
+visible = false
+script = ExtResource("1_dialog")
+OverlayNode = NodePath("Overlay")
+ScrimNode = NodePath("Overlay/Scrim")
+CenterNode = NodePath("Overlay/Center")
+TitleLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Title")
+MessageLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Message")
+InputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Input")
+ListItemsNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/ListItems")
+OptionsNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Options")
+CancelButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Footer/CancelButton")
+PrimaryButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Footer/PrimaryButton")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Scrim" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.62)
+
+[node name="Center" type="MarginContainer" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Overlay/Center"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="Dialog" type="PanelContainer" parent="Overlay/Center/VBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_dialog")
+
+[node name="Margin" type="MarginContainer" parent="Overlay/Center/VBox/Dialog"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="Body" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
+theme_override_font_sizes/font_size = 20
+text = "标题"
+autowrap_mode = 3
+
+[node name="Message" type="Label" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+autowrap_mode = 3
+
+[node name="Input" type="LineEdit" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+visible = false
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+placeholder_text = "输入内容"
+
+[node name="ListItems" type="ItemList" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+visible = false
+custom_minimum_size = Vector2(0, 320)
+layout_mode = 2
+
+[node name="Options" type="VBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Footer" type="HBoxContainer" parent="Overlay/Center/VBox/Dialog/Margin/Body"]
+layout_mode = 2
+alignment = 2
+theme_override_constants/separation = 10
+
+[node name="CancelButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/Footer"]
+custom_minimum_size = Vector2(96, 40)
+layout_mode = 2
+text = "取消"
+
+[node name="PrimaryButton" type="Button" parent="Overlay/Center/VBox/Dialog/Margin/Body/Footer"]
+custom_minimum_size = Vector2(110, 40)
+layout_mode = 2
+text = "确定"
