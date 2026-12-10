@@ -27,3 +27,7 @@
 
 # AI 工作日志：仅本地保留
 /.workbuddy/
+
+# Android 签名文件：禁止提交
+*.keystore
+*.jks
