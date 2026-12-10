@@ -31,3 +31,6 @@
 # Android 签名文件：禁止提交
 *.keystore
 *.jks
+
+# 美术参考源文件：仅本地保留
+/art_src/
