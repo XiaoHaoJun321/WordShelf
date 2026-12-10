@@ -1,0 +1,135 @@
+name: iOS Unsigned Build
+
+# 在 macOS 云端构建未签名的 .ipa，供 Windows 侧用 Sideloadly 签名安装到 iPhone。
+# 免费 Apple ID 签名的应用 7 天过期，过期后重新下载最新的 ipa 覆盖安装即可。
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+env:
+  GODOT_VERSION: 4.7.2
+  DOTNET_VERSION: 9.0.x
+
+jobs:
+  build-ios:
+    runs-on: macos-15
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          echo "Available Xcode versions:"
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          # .NET 9 的 iOS workload 需要 Xcode 16.x，优先选择 16 系列
+          XCODE_APP=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$XCODE_APP" ]; then
+            XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+          fi
+          echo "Using Xcode: $XCODE_APP"
+          sudo xcode-select -s "$XCODE_APP"
+          xcodebuild -version
+
+      - name: Setup .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install iOS workload
+        run: |
+          dotnet --info
+          dotnet workload install ios || {
+            DOTNET_BIN=$(command -v dotnet)
+            sudo "$DOTNET_BIN" workload install ios
+          }
+          dotnet workload list
+
+      - name: Cache export templates
+        id: cache-templates
+        uses: actions/cache@v4
+        with:
+          path: ~/Library/Application Support/Godot/export_templates/4.7.2.stable.mono
+          key: godot-templates-${{ env.GODOT_VERSION }}-mono
+
+      - name: Download Godot .NET editor
+        run: |
+          curl -fL -o godot-editor.zip \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_macos.universal.zip"
+          unzip -q godot-editor.zip -d godot-editor
+          GODOT_BIN=$(find "$PWD/godot-editor" -type f -path '*/Contents/MacOS/Godot' | head -n 1)
+          chmod +x "$GODOT_BIN"
+          echo "GODOT_BIN=$GODOT_BIN" >> "$GITHUB_ENV"
+          "$GODOT_BIN" --version
+
+      - name: Download export templates
+        if: steps.cache-templates.outputs.cache-hit != 'true'
+        run: |
+          TEMPLATES_DIR="$HOME/Library/Application Support/Godot/export_templates/${GODOT_VERSION}.stable.mono"
+          mkdir -p "$TEMPLATES_DIR"
+          curl -fL -o templates.tpz \
+            "https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable/Godot_v${GODOT_VERSION}-stable_mono_export_templates.tpz"
+          unzip -q templates.tpz -d templates-unpacked
+          cp -R templates-unpacked/templates/. "$TEMPLATES_DIR/"
+          cat "$TEMPLATES_DIR/version.txt"
+
+      - name: Build C# project
+        run: dotnet build MyWords.csproj -c Debug
+
+      - name: Import project
+        run: |
+          "$GODOT_BIN" --headless --path . --import || true
+          "$GODOT_BIN" --headless --path . --import
+
+      - name: Export Xcode project
+        run: |
+          mkdir -p build/ios
+          "$GODOT_BIN" --headless --path . --verbose --export-release "iOS" build/ios/Wordshelf
+          ls -la build/ios
+
+      - name: Build unsigned app
+        run: |
+          cd build/ios
+          xcodebuild -project Wordshelf.xcodeproj -list
+          xcodebuild \
+            -project Wordshelf.xcodeproj \
+            -scheme Wordshelf \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath ../derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build | tee ../xcodebuild.log
+
+      - name: Package unsigned IPA
+        run: |
+          APP_PATH=$(find build/derived/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' -print -quit)
+          echo "App bundle: $APP_PATH"
+          test -n "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -qry ../Wordshelf-unsigned.ipa Payload)
+          ls -lh build/Wordshelf-unsigned.ipa
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Wordshelf-unsigned-ipa
+          path: build/Wordshelf-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: |
+            build/xcodebuild.log
+          if-no-files-found: ignore
