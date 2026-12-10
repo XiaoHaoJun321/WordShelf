@@ -24,3 +24,6 @@
 /.github/upgrades/
 *.old
 *.old.*
+
+# AI 工作日志：仅本地保留
+/.workbuddy/
