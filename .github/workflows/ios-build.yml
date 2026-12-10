@@ -17,6 +17,8 @@ jobs:
   build-ios:
     runs-on: macos-15
     timeout-minutes: 90
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -87,9 +89,24 @@ jobs:
 
       - name: Export Xcode project
         run: |
+          set -o pipefail
           mkdir -p build/ios
-          "$GODOT_BIN" --headless --path . --verbose --export-release "iOS" build/ios/Wordshelf
+          "$GODOT_BIN" --headless --path . --verbose --export-release "iOS" build/ios/Wordshelf 2>&1 | tee build/export.log
           ls -la build/ios
+
+      # 导出失败时把日志推到 ci-logs 分支，方便排查（不含任何账号信息）
+      - name: Publish export log
+        if: failure()
+        run: |
+          test -f build/export.log || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout -B ci-logs
+          mkdir -p ci-logs
+          tail -n 5000 build/export.log > ci-logs/export.log
+          git add ci-logs/export.log
+          git commit -m "ci: export log $(date -u +%Y%m%d-%H%M%S)"
+          git push -f origin ci-logs
 
       - name: Build unsigned app
         run: |
@@ -132,4 +149,5 @@ jobs:
           name: build-log
           path: |
             build/xcodebuild.log
+            build/export.log
           if-no-files-found: ignore
