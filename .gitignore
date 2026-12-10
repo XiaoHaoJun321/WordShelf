@@ -18,3 +18,9 @@
 
 # 词典合并过程中的本地备份
 /assets/data/*.bak-*
+
+# IDE / 工具生成的日志与备份
+/.vs/
+/.github/upgrades/
+*.old
+*.old.*
