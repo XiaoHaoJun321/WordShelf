@@ -15,6 +15,8 @@ env:
 
 jobs:
   build-ios:
+    # 只在私有仓库 FirstLab 构建；公开仓库的 push 直接跳过，避免产物公开
+    if: github.repository == 'XiaoHaoJun321/FirstLab'
     runs-on: macos-15
     timeout-minutes: 90
     permissions:
@@ -139,18 +141,20 @@ jobs:
             build/export.log
           if-no-files-found: ignore
 
-      # 失败时把日志推到 ci-logs 分支，方便排查（不含任何账号信息）
-      - name: Publish failure logs
-        if: failure()
+      # 无论成功失败都把状态和日志推到 ci-logs 分支，便于在私有仓库外查看结果
+      - name: Publish build logs
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B ci-logs
           mkdir -p ci-logs
+          echo "repository=${GITHUB_REPOSITORY}" > ci-logs/status.txt
+          echo "result=${{ job.status }}" >> ci-logs/status.txt
+          echo "sha=${GITHUB_SHA}" >> ci-logs/status.txt
           cp build/export.log ci-logs/export.log 2>/dev/null || true
           cp build/xcodebuild.log ci-logs/xcodebuild.log 2>/dev/null || true
-          test -n "$(ls -A ci-logs)" || exit 0
           git add ci-logs
-          git commit -m "ci: failure logs $(date -u +%Y%m%d-%H%M%S)"
+          git commit -m "ci: ${{ job.status }} $(date -u +%Y%m%d-%H%M%S)" || exit 0
           git push -f origin ci-logs
 
