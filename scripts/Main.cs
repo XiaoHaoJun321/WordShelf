@@ -11,7 +11,9 @@ public partial class Main : Control
 	// 查询方向：中译英。
 	private const string DirectionZhEn = "zh_en";
 	// 滑动手势的最小横向位移阈值（像素）。
-	private const float SwipeThreshold = 70f;
+	private const float SwipeThreshold = 80f;
+	// 触摸拖动判定为滚动的最小位移（像素）。
+	private const float DragDeadzone = 8f;
 
 	// 单词卡片场景：用于渲染查询结果。
 	private static readonly PackedScene WordCardScene = GD.Load<PackedScene>("res://scenes/WordCard.tscn");
@@ -24,10 +26,22 @@ public partial class Main : Control
 	private string PendingQuery = string.Empty;
 	// 当前查询方向，AI 回调时使用。
 	private string PendingDirection = DirectionEnZh;
-	// 是否正在跟踪滑动手势。
-	private bool SwipeTracking;
-	// 本次滑动的累计位移。
-	private Vector2 SwipeTotal;
+	// 是否正在跟踪当前手势。
+	private bool GestureTracking;
+	// 当前手势的累计位移。
+	private Vector2 GestureTotal;
+	// 是否有触摸手势正在进行：移动端会同时派发模拟鼠标事件，用它过滤掉重复事件。
+	private bool TouchGestureActive;
+	// 手势是否已判定为纵向滚动页面。
+	private bool DragScrolling;
+	// 手势起点下方的滚动容器，纵向拖动时直接驱使它滚动。
+	private ScrollContainer GestureScroll;
+	// 上一次手势事件的位置，用于计算位移（避免触摸与鼠标的位移缩放差异）。
+	private Vector2 GestureLastPosition;
+	// 手动滚动尚未应用的小数位移，避免逐帧取整导致滚动不跟手。
+	private float ScrollRemainder;
+	// 查询中占位卡片的呼吸动画。
+	private Tween LoadingTween;
 
 	// ==================== 节点引用（在场景中赋值） ====================
 
@@ -77,6 +91,8 @@ public partial class Main : Control
 	private ApiConfig ApiConfigNode;
 	// 词典存储节点：查询与保存词条。
 	private DictionaryStore DictionaryStoreNode;
+	// 词典来源节点：内置离线词库查询。
+	private DictionarySources DictionarySourcesNode;
 	// AI 词典节点：发起在线查询。
 	private AiDictionary AiDictionaryNode;
 	// 外观配置节点：加载背景图与背景色。
@@ -92,6 +108,7 @@ public partial class Main : Control
 	{
 		ApiConfigNode = GetNode<ApiConfig>("/root/ApiConfig");
 		DictionaryStoreNode = GetNode<DictionaryStore>("/root/DictionaryStore");
+		DictionarySourcesNode = GetNode<DictionarySources>("/root/DictionarySources");
 		AiDictionaryNode = GetNode<AiDictionary>("/root/AiDictionary");
 		AppearanceConfigNode = GetNode<AppearanceConfig>("/root/AppearanceConfig");
 		GlassDialogNode = GetNode<GlassDialog>("/root/GlassDialog");
@@ -156,11 +173,29 @@ public partial class Main : Control
 		if (CachedEntries.Count > 0)
 		{
 			SetBusy(false);
-			RenderEntries(CachedEntries, "本地词典");
+			// 基础词库词条已并入本地词条池，这里区分一下展示来源。
+			var CachedSource = string.Equals(CachedEntries[0]?.Source, "base", StringComparison.OrdinalIgnoreCase)
+				? "内置词库"
+				: "本地词典";
+			RenderEntries(CachedEntries, CachedSource);
 			return;
 		}
 
+		// 英文查询再回退到全量 ECDICT，仍未命中才调用 AI。
+		if (PendingDirection == DirectionEnZh)
+		{
+			var OfflineEntries = DictionarySourcesNode.LookupFallback(Query);
+			if (OfflineEntries.Count > 0)
+			{
+				DictionaryStoreNode.StoreResults(Query, PendingDirection, OfflineEntries);
+				SetBusy(false);
+				RenderEntries(OfflineEntries, "离线词库");
+				return;
+			}
+		}
+
 		StatusLabelNode.Text = $"正在调用 AI 查询“{Query}”…";
+		ShowLoadingCards();
 		AiDictionaryNode.Lookup(Query, PendingDirection);
 	}
 
@@ -186,6 +221,8 @@ public partial class Main : Control
 	private void OnLookupFailed(string Message)
 	{
 		SetBusy(false);
+		// 请求失败时移除加载占位卡片，避免一直停留在等待状态。
+		ClearResults();
 		StatusLabelNode.Text = Message;
 		ShowHint(Message);
 	}
@@ -214,60 +251,141 @@ public partial class Main : Control
 		if (Event is InputEventScreenTouch Touch)
 		{
 			if (Touch.Pressed)
-				BeginSwipe(Touch.Position);
+			{
+				TouchGestureActive = true;
+				BeginGesture(Touch.Position);
+			}
 			else
-				FinishSwipe();
+			{
+				TouchGestureActive = false;
+				EndGesture();
+			}
 			return;
 		}
 
 		if (Event is InputEventScreenDrag Drag)
 		{
-			TrackSwipe(Drag.Relative);
+			TrackGesture(Drag.Position, true);
 			return;
 		}
+
+		// 触摸手势进行期间忽略模拟出来的鼠标事件，避免位移被重复累计。
+		if (TouchGestureActive)
+			return;
 
 		if (Event is InputEventMouseButton MouseEvent && MouseEvent.ButtonIndex == Godot.MouseButton.Left)
 		{
 			if (MouseEvent.Pressed)
-				BeginSwipe(MouseEvent.Position);
+				BeginGesture(MouseEvent.Position);
 			else
-				FinishSwipe();
+				EndGesture();
 			return;
 		}
 
 		if (Event is InputEventMouseMotion MotionEvent && (MotionEvent.ButtonMask & MouseButtonMask.Left) != 0)
-			TrackSwipe(MotionEvent.Relative);
+			TrackGesture(MotionEvent.Position, false);
 	}
 
-	private void BeginSwipe(Vector2 Position)
+	private void BeginGesture(Vector2 Position)
 	{
-		SwipeTotal = Vector2.Zero;
+		GestureTracking = false;
+		DragScrolling = false;
+		GestureTotal = Vector2.Zero;
+		GestureScroll = null;
+		GestureLastPosition = Position;
+		ScrollRemainder = 0f;
+
+		// 弹窗打开时页面上层被遮挡，不再处理页面手势。
+		if (ImportPanelNode.Visible || GlassDialogNode.Visible
+			|| FilePickerNode.Visible || EntryEditDialogNode.Visible)
+			return;
+
+		// 内置背景轮播自己处理横向拖动，这里不接管。
 		var InCarousel = PageSwitcherNode.CurrentPage == 3
 			&& SettingsViewNode.BuiltInCarouselNode != null
 			&& SettingsViewNode.BuiltInCarouselNode.ContainsGlobalPoint(Position);
-		SwipeTracking = !InCarousel;
-	}
-
-	private void TrackSwipe(Vector2 Relative)
-	{
-		if (SwipeTracking)
-			SwipeTotal += Relative;
-	}
-
-	private void FinishSwipe()
-	{
-		if (!SwipeTracking)
+		if (InCarousel)
 			return;
 
-		SwipeTracking = false;
-		var Total = SwipeTotal;
-		SwipeTotal = Vector2.Zero;
+		GestureTracking = true;
+		// 记录手指下方的滚动容器：纵向拖动时由这里直接滚动，避免被按钮等控件拦截。
+		GestureScroll = FindScrollContainerAt(Position);
+	}
+
+	private void TrackGesture(Vector2 Position, bool IsTouch)
+	{
+		if (!GestureTracking)
+			return;
+
+		// 用位置差计算位移，确保触摸与鼠标在不同缩放下表现一致。
+		var Relative = Position - GestureLastPosition;
+		GestureLastPosition = Position;
+		GestureTotal += Relative;
+
+		// 触摸拖动越过死区后，若以纵向为主就接管为手动滚动，
+		// 这样即使手指按在按钮等控件上，也能正常滚动页面。
+		if (IsTouch && GestureScroll != null && !DragScrolling
+			&& GestureTotal.Length() >= DragDeadzone
+			&& Mathf.Abs(GestureTotal.Y) > Mathf.Abs(GestureTotal.X))
+		{
+			DragScrolling = true;
+			ScrollRemainder = 0f;
+			// 通知列表内的按钮取消按下状态，避免滚动松手后误触发按钮。
+			GestureScroll.PropagateNotification((int)Control.NotificationScrollBegin);
+		}
+
+		if (!DragScrolling)
+			return;
+
+		ScrollRemainder += Relative.Y;
+		var Delta = (int)ScrollRemainder;
+		if (Delta != 0)
+		{
+			GestureScroll.ScrollVertical -= Delta;
+			ScrollRemainder -= Delta;
+		}
+
+		// 已手动接管滚动，阻止 ScrollContainer 自带的触摸滚动重复处理。
+		GetViewport().SetInputAsHandled();
+	}
+
+	// 查找视图内指定坐标下最上层的滚动容器。
+	private ScrollContainer FindScrollContainerAt(Vector2 GlobalPoint)
+	{
+		ScrollContainer Found = null;
+		foreach (Node Child in FindChildren("*", "ScrollContainer", true, false))
+		{
+			if (Child is ScrollContainer Scroll
+				&& Scroll.IsVisibleInTree()
+				&& Scroll.GetGlobalRect().HasPoint(GlobalPoint))
+				Found = Scroll;
+		}
+		return Found;
+	}
+
+	private void EndGesture()
+	{
+		if (!GestureTracking)
+			return;
+
+		var Total = GestureTotal;
+		var Scrolled = DragScrolling;
+		GestureTracking = false;
+		DragScrolling = false;
+		GestureScroll = null;
+		GestureTotal = Vector2.Zero;
+		ScrollRemainder = 0f;
+
+		// 本次手势已经用于纵向滚动，不再触发页面切换。
+		if (Scrolled)
+			return;
 
 		if (PageSwitcherNode.IsAnimating || ImportPanelNode.Visible
 			|| GlassDialogNode.Visible || FilePickerNode.Visible
 			|| EntryEditDialogNode.Visible)
 			return;
-		if (Mathf.Abs(Total.X) < SwipeThreshold || Mathf.Abs(Total.X) < Mathf.Abs(Total.Y) * 1.2f)
+		// 需要明显且以横向为主的位移才翻页，避免轻微划动就跳页。
+		if (Mathf.Abs(Total.X) < SwipeThreshold || Mathf.Abs(Total.X) < Mathf.Abs(Total.Y) * 1.5f)
 			return;
 
 		var Next = Total.X < 0f ? PageSwitcherNode.CurrentPage + 1 : PageSwitcherNode.CurrentPage - 1;
@@ -294,12 +412,78 @@ public partial class Main : Control
 		ClearResults();
 		HintLabelNode.Visible = false;
 		StatusLabelNode.Text = $"找到 {Entries.Count} 个词条 · 来源：{Source}";
-		foreach (var Entry in Entries)
+		for (var Index = 0; Index < Entries.Count; Index++)
 		{
 			var Card = WordCardScene.Instantiate<WordCard>();
 			ResultsContainerNode.AddChild(Card);
-			Card.Bind(Entry);
+			Card.Bind(Entries[Index]);
+			// 结果卡片逐张错峰淡入，带轻微缩放。
+			UiMotion.FadeIn(Card, 0.26f, Index * 0.06f, 0.96f);
 		}
+	}
+
+	// 查询期间显示占位卡片，用呼吸动画提示正在等待结果。
+	private void ShowLoadingCards()
+	{
+		ClearResults();
+		for (var Index = 0; Index < 3; Index++)
+		{
+			var Card = new PanelContainer();
+			Card.AddThemeStyleboxOverride("panel", CreatePlaceholderCardStyle());
+
+			var Margin = new MarginContainer();
+			Margin.AddThemeConstantOverride("margin_left", 20);
+			Margin.AddThemeConstantOverride("margin_top", 20);
+			Margin.AddThemeConstantOverride("margin_right", 20);
+			Margin.AddThemeConstantOverride("margin_bottom", 20);
+
+			var Body = new VBoxContainer();
+			Body.AddThemeConstantOverride("separation", 12);
+			Body.AddChild(CreatePlaceholderBar(150f, 24f));
+			Body.AddChild(CreatePlaceholderBar(90f, 14f));
+			Body.AddChild(CreatePlaceholderBar(0f, 14f));
+
+			Margin.AddChild(Body);
+			Card.AddChild(Margin);
+			ResultsContainerNode.AddChild(Card);
+		}
+
+		LoadingTween = CreateTween().SetLoops();
+		LoadingTween.TweenProperty(ResultsContainerNode, "modulate:a", 0.4f, 0.6f)
+			.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+		LoadingTween.TweenProperty(ResultsContainerNode, "modulate:a", 1f, 0.6f)
+			.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+	}
+
+	// 占位卡片样式：与单词卡片一致的圆角玻璃底。
+	private static StyleBoxFlat CreatePlaceholderCardStyle()
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = new Color(0.105882f, 0.12549f, 0.160784f, 0.62f),
+			BorderColor = new Color(1f, 1f, 1f, 0.12f),
+			BorderWidthLeft = 1,
+			BorderWidthTop = 1,
+			BorderWidthRight = 1,
+			BorderWidthBottom = 1,
+			CornerRadiusTopLeft = 16,
+			CornerRadiusTopRight = 16,
+			CornerRadiusBottomLeft = 16,
+			CornerRadiusBottomRight = 16,
+		};
+	}
+
+	// 占位条：宽度小于等于 0 时占满可用宽度。
+	private static ColorRect CreatePlaceholderBar(float Width, float Height)
+	{
+		var Bar = new ColorRect
+		{
+			Color = new Color(1f, 1f, 1f, 0.1f),
+			CustomMinimumSize = new Vector2(Width, Height),
+		};
+		if (Width <= 0f)
+			Bar.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
+		return Bar;
 	}
 
 	private void ShowHint(string HintText)
@@ -310,6 +494,12 @@ public partial class Main : Control
 
 	private void ClearResults()
 	{
+		// 停止加载占位动画并恢复容器透明度，避免残留呼吸效果。
+		if (LoadingTween != null && LoadingTween.IsValid())
+			LoadingTween.Kill();
+		LoadingTween = null;
+		ResultsContainerNode.Modulate = Colors.White;
+
 		foreach (Node Child in ResultsContainerNode.GetChildren())
 		{
 			ResultsContainerNode.RemoveChild(Child);

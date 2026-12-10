@@ -55,8 +55,35 @@ public sealed class DictionaryEntry
 	public List<DictionaryExample> Examples { get; set; } = new();
 	// 派生词列表。
 	public List<DictionaryDerivative> Derivatives { get; set; } = new();
+	// 考试标签代码：zk、gk、cet4、cet6、ky、toefl、ielts、gre。
+	public List<string> Tags { get; set; } = new();
+	// 数据来源：base 表示内置基础词库；ai 表示 AI 生成或补全；ecdict 为旧版离线词库；
+	// user 表示手动编辑过；空表示导入或其他。
+	public string Source { get; set; } = string.Empty;
+	// 最后一次补全/更新的时间戳（Unix 秒），0 表示从未更新过。
+	public long UpdatedAt { get; set; }
 	// 用户自己输入的注释文本。
 	public string Note { get; set; } = string.Empty;
+}
+
+// 考试标签代码与显示名称的转换。
+public static class DictionaryTags
+{
+	public static string ToLabel(string Code)
+	{
+		switch ((Code ?? string.Empty).Trim().ToLowerInvariant())
+		{
+			case "zk": return "中考";
+			case "gk": return "高考";
+			case "cet4": return "CET-4";
+			case "cet6": return "CET-6";
+			case "ky": return "考研";
+			case "toefl": return "托福";
+			case "ielts": return "雅思";
+			case "gre": return "GRE";
+			default: return Code ?? string.Empty;
+		}
+	}
 }
 
 // 一本已导入的词典：记录名称、词表与创建时间。
@@ -94,6 +121,10 @@ public sealed class DictionaryData
 	public List<DictionaryRecord> Dictionaries { get; set; } = new();
 	// 当前正在学习的词典 Id。
 	public string ActiveDictionaryId { get; set; } = string.Empty;
+	// 是否已创建内置「考试大纲词汇」词典：删除后不再自动重建。
+	public bool BaseDictionaryInitialized { get; set; }
+	// 是否已把旧官方六级词表并入 CET-6 标签词表。
+	public bool OfficialCet6Merged { get; set; }
 }
 
 public sealed class DictionaryResponse

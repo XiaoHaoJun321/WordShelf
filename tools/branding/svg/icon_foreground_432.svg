@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="432" height="432" viewBox="0 0 432 432">
+  <defs>
+    
+    <linearGradient id="bookA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8FB1FF"/>
+      <stop offset="1" stop-color="#6A91EC"/>
+    </linearGradient>
+    <linearGradient id="bookB" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE4F5"/>
+    </linearGradient>
+    <linearGradient id="bookC" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6B8EE4"/>
+      <stop offset="1" stop-color="#4E6FC6"/>
+    </linearGradient>
+
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1C2542"/>
+      <stop offset="1" stop-color="#0A0F1C"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="0.5" cy="0.40" r="0.62">
+      <stop offset="0" stop-color="#7AA2F7" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#7AA2F7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="0.45" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="starGlow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#7AA2F7" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#7AA2F7" stop-opacity="0"/>
+    </radialGradient>
+</defs>
+  <g transform="translate(129.82 115.91) scale(0.6048)"><circle cx="224" cy="70" r="88" fill="url(#starGlow)"/><rect x="6" y="40" width="64" height="250" rx="12" fill="url(#bookA)"/><rect x="84" y="90" width="64" height="200" rx="12" fill="url(#bookB)"/><rect x="162" y="140" width="64" height="150" rx="12" fill="url(#bookC)"/><rect x="22" y="64" width="32" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.55"/><rect x="100" y="114" width="32" height="10" rx="5" fill="#7AA2F7" fill-opacity="0.9"/><rect x="178" y="164" width="32" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.45"/><rect x="0" y="300" width="280" height="22" rx="11" fill="#DCE4F5"/><polygon points="224.00,14.00 238.48,50.07 277.26,52.70 247.43,77.61 256.92,115.30 224.00,94.64 191.08,115.30 200.57,77.61 170.74,52.70 209.52,50.07" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="10" stroke-linejoin="round"/></g>
+</svg>

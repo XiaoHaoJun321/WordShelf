@@ -14,6 +14,8 @@ public partial class FilePicker : CanvasLayer
 	[Export] public ColorRect ScrimNode { get; set; }
 	// 居中容器：负责限制面板最大宽度。
 	[Export] public MarginContainer CenterNode { get; set; }
+	// 弹窗面板：播放打开与关闭动画。
+	[Export] public Control DialogPanelNode { get; set; }
 	// 标题标签。
 	[Export] public Label TitleLabelNode { get; set; }
 	// 返回上一级按钮。
@@ -38,6 +40,8 @@ public partial class FilePicker : CanvasLayer
 	private string[] Extensions = Array.Empty<string>();
 	// 选择文件后的回调。
 	private Action<string> SelectedAction;
+	// 是否正在播放关闭动画：期间忽略重复选择，避免回调触发两次。
+	private bool IsClosing;
 
 	public override void _Ready()
 	{
@@ -69,14 +73,27 @@ public partial class FilePicker : CanvasLayer
 			Start = NormalizePath(ProjectSettings.GlobalizePath("user://"));
 
 		CurrentDirectory = Start;
+		IsClosing = false;
 		Visible = true;
 		UpdateLayout();
 		RefreshList();
+		UiMotion.PlayPanelOpen(this, ScrimNode, DialogPanelNode);
 		PathInputNode.GrabFocus();
 	}
 
 	private void Close()
 	{
+		if (IsClosing)
+			return;
+
+		IsClosing = true;
+		UiMotion.PlayPanelClose(this, ScrimNode, DialogPanelNode, FinishClose);
+	}
+
+	// 关闭动画结束后真正隐藏面板并清空回调。
+	private void FinishClose()
+	{
+		IsClosing = false;
 		Visible = false;
 		SelectedAction = null;
 	}
@@ -203,6 +220,9 @@ public partial class FilePicker : CanvasLayer
 
 	private void ConfirmSelection(string Path)
 	{
+		if (IsClosing)
+			return;
+
 		if (!FileAccess.FileExists(Path))
 		{
 			HintLabelNode.Text = "文件不存在：" + Path;

@@ -11,6 +11,7 @@
 [ext_resource type="Script" uid="uid://cpij4qx7e4oda" path="res://scripts/PageSwitcher.cs" id="9_switcher"]
 [ext_resource type="Texture2D" uid="uid://by68il81fhx2p" path="res://assets/icons/review.svg" id="10_icon_review"]
 [ext_resource type="PackedScene" path="res://scenes/ReviewView.tscn" id="11_review"]
+[ext_resource type="PackedScene" path="res://scenes/BootSplash.tscn" id="12_boot_splash"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_bottom"]
 
@@ -276,3 +277,5 @@ icon_alignment = 1
 [node name="ImportPanel" parent="." unique_id=698415239 instance=ExtResource("4_import")]
 unique_name_in_owner = true
 layout_mode = 1
+
+[node name="BootSplash" parent="." instance=ExtResource("12_boot_splash")]

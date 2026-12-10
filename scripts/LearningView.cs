@@ -21,7 +21,25 @@ public partial class LearningView : VBoxContainer
 
 	// ==================== 节点引用（在场景中赋值） ====================
 
-	// 轮次标签：显示当前是第几轮。
+	// 进入页面时的开始面板：只显示标题、未学习数量与「开始学习」按钮。
+	[Export] public Control IntroPanelNode { get; set; }
+	// 未学习数量标签。
+	[Export] public Label StatsLabelNode { get; set; }
+	// 「开始学习」按钮。
+	[Export] public Button StartButtonNode { get; set; }
+	// 学习区域根节点：开始学习后整块显示。
+	[Export] public Control SessionRootNode { get; set; }
+	// 进度圆圈与「忘」按钮所在的行：空状态时隐藏。
+	[Export] public Control ProgressRowNode { get; set; }
+	// 第 1 轮进度圆圈。
+	[Export] public Button ProgressCircle1Node { get; set; }
+	// 第 2 轮进度圆圈。
+	[Export] public Button ProgressCircle2Node { get; set; }
+	// 第 3 轮进度圆圈。
+	[Export] public Button ProgressCircle3Node { get; set; }
+	// 「忘」按钮：按答错处理并重置进度。
+	[Export] public Button ForgotButtonNode { get; set; }
+	// 轮次提示标签：显示当前轮次的作答要求。
 	[Export] public Label RoundLabelNode { get; set; }
 	// 单词标签：显示待学习的英文单词。
 	[Export] public Label WordLabelNode { get; set; }
@@ -29,8 +47,6 @@ public partial class LearningView : VBoxContainer
 	[Export] public Label DetailLabelNode { get; set; }
 	// 反馈标签：显示答题对错提示。
 	[Export] public Label FeedbackLabelNode { get; set; }
-	// 统计标签：显示未学习、未复习、已熟记数量。
-	[Export] public Label StatsLabelNode { get; set; }
 	// 选项容器：承载第 1 轮的选择按钮。
 	[Export] public VBoxContainer OptionsContainerNode { get; set; }
 	// 选项按钮 1：第 1 轮的释义选项。
@@ -62,6 +78,8 @@ public partial class LearningView : VBoxContainer
 
 	// 选项按钮数组：便于统一遍历设置状态。
 	private Button[] OptionButtons;
+	// 进度圆圈按钮数组：按轮次顺序排列。
+	private Button[] ProgressCircles;
 
 	// ==================== 自动加载 ====================
 
@@ -71,6 +89,8 @@ public partial class LearningView : VBoxContainer
 	private DictionaryStore DictionaryStoreNode;
 	// 复习配置节点：决定学习顺序为随机还是顺序。
 	private ReviewConfig ReviewConfigNode;
+	// 应用内对话框（自动加载单例）：调整进度与「忘」操作前确认。
+	private GlassDialog DialogNode;
 
 	// ==================== 状态 ====================
 
@@ -84,6 +104,8 @@ public partial class LearningView : VBoxContainer
 	private string CorrectOptionText = string.Empty;
 	// 当前所在的学习轮次（1~3）。
 	private int CurrentRound = 1;
+	// 当前单词已经通过的轮次数：决定进度圆圈打勾的数量。
+	private int PassedRounds;
 	// 本轮是否已作答，防止重复提交。
 	private bool IsAnswered;
 
@@ -109,9 +131,25 @@ public partial class LearningView : VBoxContainer
 		KnowButtonNode.Pressed += () => OnChoicePressed(true);
 		UnknownButtonNode.Pressed += () => OnChoicePressed(false);
 
+		ProgressCircles = new[]
+		{
+			ProgressCircle1Node,
+			ProgressCircle2Node,
+			ProgressCircle3Node,
+		};
+		for (var Index = 0; Index < ProgressCircles.Length; Index++)
+		{
+			var Round = Index + 1;
+			ProgressCircles[Index].Pressed += () => OnProgressCirclePressed(Round);
+		}
+
+		ForgotButtonNode.Pressed += OnForgotPressed;
+		StartButtonNode.Pressed += OnStartPressed;
+
 		LearningManagerNode = GetNode<LearningManager>("/root/LearningManager");
 		DictionaryStoreNode = GetNode<DictionaryStore>("/root/DictionaryStore");
 		ReviewConfigNode = GetNode<ReviewConfig>("/root/ReviewConfig");
+		DialogNode = GetNode<GlassDialog>("/root/GlassDialog");
 
 		Rng.Randomize();
 		ContinueButtonNode.Pressed += OnContinuePressed;
@@ -121,7 +159,24 @@ public partial class LearningView : VBoxContainer
 
 	// ==================== 界面刷新 ====================
 
+	// 切入学习页时只显示开始面板：标题、未学习数量与「开始学习」按钮。
 	public void Refresh()
+	{
+		UpdateStats();
+		IntroPanelNode.Visible = true;
+		SessionRootNode.Visible = false;
+	}
+
+	// 点击「开始学习」：隐藏开始面板，整块区域切换为学习内容。
+	private void OnStartPressed()
+	{
+		IntroPanelNode.Visible = false;
+		SessionRootNode.Visible = true;
+		RenderNextWord();
+	}
+
+	// 渲染队列中的下一个单词；队列为空时显示空状态。
+	private void RenderNextWord()
 	{
 		UpdateStats();
 		SetFeedback(string.Empty, ColorMuted);
@@ -139,15 +194,16 @@ public partial class LearningView : VBoxContainer
 
 		CardCenterNode.Visible = true;
 		EmptyStateNode.Visible = false;
+		ProgressRowNode.Visible = true;
 		RenderRound(Math.Clamp(CurrentRecord.Round, 1, 3));
+		// 换词时让整张学习卡片淡入，避免内容瞬切。
+		UiMotion.FadeIn(CardCenterNode, 0.2f);
 	}
 
 	private void UpdateStats()
 	{
 		var UnlearnedCount = BuildLearningCandidates().Count;
-		var UnreviewedCount = LearningManagerNode.CountByStatus(LearningManager.StatusUnreviewed);
-		var MasteredCount = LearningManagerNode.CountByStatus(LearningManager.StatusMastered);
-		StatsLabelNode.Text = $"未学习 {UnlearnedCount} · 未复习 {UnreviewedCount} · 已熟记 {MasteredCount}";
+		StatsLabelNode.Text = $"未学习 {UnlearnedCount} 个单词";
 	}
 
 	// 取队头的单词：确保有学习记录与词条，缺失时出队继续取下一个。
@@ -298,7 +354,9 @@ public partial class LearningView : VBoxContainer
 	private void ShowEmptyState()
 	{
 		CardCenterNode.Visible = false;
+		ProgressRowNode.Visible = false;
 		EmptyStateNode.Visible = true;
+		UiMotion.FadeIn(EmptyStateNode, 0.2f);
 
 		var Active = DictionaryStoreNode.ActiveDictionary;
 		var DefaultDictionary = DictionaryStoreNode.DefaultDictionary;
@@ -326,6 +384,9 @@ public partial class LearningView : VBoxContainer
 		MeaningPanelNode.Visible = false;
 		IsAnswered = false;
 		CurrentRound = Round;
+		// 进入第 N 轮时，前 N-1 轮视为已通过。
+		PassedRounds = Round - 1;
+		UpdateProgressCircles();
 
 		switch (Round)
 		{
@@ -343,7 +404,7 @@ public partial class LearningView : VBoxContainer
 
 	private void RenderRoundOne()
 	{
-		RoundLabelNode.Text = "第 1 轮 / 共 3 轮 · 选出正确的中文释义";
+		RoundLabelNode.Text = "选出正确的中文释义";
 		WordLabelNode.Visible = true;
 		WordLabelNode.Text = CurrentEntry.Headword;
 		DetailLabelNode.Visible = false;
@@ -361,7 +422,7 @@ public partial class LearningView : VBoxContainer
 			OptionButton.Visible = Index < Options.Count;
 			OptionButton.Text = Index < Options.Count ? Options[Index] : string.Empty;
 			OptionButton.Disabled = false;
-			OptionButton.RemoveThemeColorOverride("font_color");
+			UiMotion.ResetAnswer(OptionButton);
 		}
 
 		OptionsContainerNode.Visible = true;
@@ -377,19 +438,24 @@ public partial class LearningView : VBoxContainer
 
 		if (ClickedButton.Text == CorrectOptionText)
 		{
-			ClickedButton.AddThemeColorOverride("font_color", ColorSuccess);
+			UiMotion.MarkAnswer(ClickedButton, true);
 			SetFeedback("回答正确，进入第 2 轮。", ColorSuccess);
 			LearningManagerNode.SetRound(CurrentRecord.Headword, 2);
+			PassedRounds = 1;
 		}
 		else
 		{
-			ClickedButton.AddThemeColorOverride("font_color", ColorError);
+			UiMotion.MarkAnswer(ClickedButton, false);
+			UiMotion.Shake(ClickedButton);
 			HighlightCorrectOption();
 			SetFeedback($"回答错误，正确答案是「{CorrectOptionText}」。继续巩固第 1 轮。", ColorError);
 			LearningManagerNode.ResetToFirstRound(CurrentRecord.Headword);
 			LearningManagerNode.RecordMistake(CurrentRecord.Headword);
 			UpdateStats();
+			PassedRounds = 0;
 		}
+
+		UpdateProgressCircles();
 
 		// 未满三轮，单词回到队尾。
 		AdvanceQueue(false);
@@ -399,7 +465,7 @@ public partial class LearningView : VBoxContainer
 
 	private void RenderRoundTwo()
 	{
-		RoundLabelNode.Text = "第 2 轮 / 共 3 轮 · 看英文判断是否认识";
+		RoundLabelNode.Text = "看英文判断是否认识";
 		WordLabelNode.Visible = true;
 		WordLabelNode.Text = CurrentEntry.Headword;
 		DetailLabelNode.Visible = false;
@@ -419,6 +485,7 @@ public partial class LearningView : VBoxContainer
 		{
 			LearningManagerNode.SetRound(CurrentRecord.Headword, 3);
 			SetFeedback("很好，进入第 3 轮。", ColorSuccess);
+			PassedRounds = 2;
 		}
 		else
 		{
@@ -426,7 +493,10 @@ public partial class LearningView : VBoxContainer
 			LearningManagerNode.RecordMistake(CurrentRecord.Headword);
 			UpdateStats();
 			SetFeedback("已重置到第 1 轮，重新开始记忆。", ColorError);
+			PassedRounds = 0;
 		}
+
+		UpdateProgressCircles();
 
 		// 未满三轮，单词回到队尾。
 		AdvanceQueue(false);
@@ -436,7 +506,7 @@ public partial class LearningView : VBoxContainer
 
 	private void RenderRoundThree()
 	{
-		RoundLabelNode.Text = "第 3 轮 / 共 3 轮 · 根据音标和释义回想单词";
+		RoundLabelNode.Text = "根据音标和释义回想单词";
 		WordLabelNode.Visible = false;
 		WordLabelNode.Text = string.Empty;
 		DetailLabelNode.Visible = true;
@@ -459,6 +529,8 @@ public partial class LearningView : VBoxContainer
 			AdvanceQueue(true);
 			UpdateStats();
 			SetFeedback("三轮完成，已放入复习池（未复习）。", ColorSuccess);
+			PassedRounds = 3;
+			UpdateProgressCircles();
 			ShowMeaningReveal();
 			ShowContinueButton("下一个单词");
 		}
@@ -469,6 +541,8 @@ public partial class LearningView : VBoxContainer
 			AdvanceQueue(false);
 			UpdateStats();
 			SetFeedback("已重置到第 1 轮，重新开始记忆。", ColorError);
+			PassedRounds = 0;
+			UpdateProgressCircles();
 			ShowMeaningReveal();
 			ShowContinueButton("继续");
 		}
@@ -492,7 +566,172 @@ public partial class LearningView : VBoxContainer
 
 	private void OnContinuePressed()
 	{
-		Refresh();
+		RenderNextWord();
+	}
+
+	// ==================== 进度圆圈与「忘」 ====================
+
+	// 按当前通过轮次刷新三个圆圈：已通过的打勾，当前轮次高亮，其余保持待完成。
+	private void UpdateProgressCircles()
+	{
+		if (ProgressCircles == null)
+			return;
+
+		for (var Index = 0; Index < ProgressCircles.Length; Index++)
+		{
+			var Round = Index + 1;
+			var Circle = ProgressCircles[Index];
+			var IsDone = Round <= PassedRounds;
+			var IsCurrent = Round == CurrentRound && !IsDone;
+
+			Circle.Text = IsDone ? "✓" : string.Empty;
+			Circle.TooltipText = Round == 3
+				? "第 3 轮：点击标记为已会并跳过这个单词"
+				: $"第 {Round} 轮：点击把学习进度改为第 {Round} 轮";
+			ApplyCircleStyle(Circle, IsDone, IsCurrent);
+		}
+	}
+
+	// 圆圈样式与全局玻璃按钮保持一致：半透明底 + 细描边，通过染色区分状态，不做厚重高亮。
+	private static void ApplyCircleStyle(Button Circle, bool IsDone, bool IsCurrent)
+	{
+		var Accent = Color.FromHtml("#7aa2f7");
+		var Success = ColorSuccess;
+
+		// 未完成时的默认底与描边，取自全局按钮样式。
+		var Tint = IsDone
+			? Success
+			: IsCurrent
+				? Accent
+				: Colors.White;
+		var BaseAlpha = IsDone || IsCurrent ? 0.16f : 0.12f;
+		var BorderAlpha = IsDone || IsCurrent ? 0.5f : 0.24f;
+
+		var Normal = CreateCircleStyle(
+			new Color(Tint.R, Tint.G, Tint.B, BaseAlpha),
+			new Color(Tint.R, Tint.G, Tint.B, BorderAlpha));
+		var Hover = CreateCircleStyle(
+			new Color(Tint.R, Tint.G, Tint.B, BaseAlpha + 0.08f),
+			new Color(Tint.R, Tint.G, Tint.B, Mathf.Min(BorderAlpha + 0.14f, 0.72f)));
+		var Pressed = CreateCircleStyle(
+			new Color(Tint.R, Tint.G, Tint.B, BaseAlpha + 0.14f),
+			new Color(Tint.R, Tint.G, Tint.B, Mathf.Min(BorderAlpha + 0.2f, 0.8f)));
+
+		Circle.AddThemeStyleboxOverride("normal", Normal);
+		Circle.AddThemeStyleboxOverride("hover", Hover);
+		Circle.AddThemeStyleboxOverride("pressed", Pressed);
+		Circle.AddThemeStyleboxOverride("disabled", Normal);
+		Circle.AddThemeStyleboxOverride("focus", Normal);
+
+		var FontColor = IsDone
+			? Success
+			: IsCurrent
+				? new Color(0.8f, 0.87f, 1f, 0.95f)
+				: new Color(1f, 1f, 1f, 0.5f);
+		foreach (var ColorName in new[]
+		{
+			"font_color", "font_hover_color", "font_pressed_color", "font_disabled_color", "font_focus_color",
+		})
+			Circle.AddThemeColorOverride(ColorName, FontColor);
+	}
+
+	// 生成圆形按钮底：内边距归零以保证勾选居中。
+	// 圆角取 13 而不是正方形边长的一半 14：Godot 在圆角恰好等于半边长时，
+	// 带边框的圆角矩形会沿中线出现一条接缝，并让四角出现亮点。
+	private static StyleBoxFlat CreateCircleStyle(Color Bg, Color Border)
+	{
+		return new StyleBoxFlat
+		{
+			BgColor = Bg,
+			BorderColor = Border,
+			BorderWidthLeft = 1,
+			BorderWidthTop = 1,
+			BorderWidthRight = 1,
+			BorderWidthBottom = 1,
+			CornerRadiusTopLeft = 13,
+			CornerRadiusTopRight = 13,
+			CornerRadiusBottomLeft = 13,
+			CornerRadiusBottomRight = 13,
+			ContentMarginLeft = 0f,
+			ContentMarginTop = 0f,
+			ContentMarginRight = 0f,
+			ContentMarginBottom = 0f,
+		};
+	}
+
+	// 点击圆圈：确认后把当前单词的学习进度改为该轮次；第 3 轮代表已经会了，直接跳过。
+	private void OnProgressCirclePressed(int Round)
+	{
+		if (CurrentRecord == null || IsAnswered)
+			return;
+
+		var Headword = CurrentRecord.Headword;
+		var Message = Round == 3
+			? $"确定把「{Headword}」标记为已会并跳过剩余学习吗？\n标记后会直接进入复习池。"
+			: $"确定把「{Headword}」的学习进度改为第 {Round} 轮吗？";
+
+		DialogNode.ShowConfirm(
+			$"调整学习进度 · {Headword}",
+			Message,
+			"确定",
+			() => ApplyProgressRound(Round));
+	}
+
+	// 应用手动选择的学习进度。
+	private void ApplyProgressRound(int Round)
+	{
+		if (CurrentRecord == null)
+			return;
+
+		var Headword = CurrentRecord.Headword;
+		if (Round >= 3)
+		{
+			// 第三个圈代表已经会了：直接标记完成并跳过这个单词。
+			LearningManagerNode.MarkUnreviewed(Headword);
+			AdvanceQueue(true);
+			RenderNextWord();
+			SetFeedback($"已把「{Headword}」标记为已会，已跳过。", ColorSuccess);
+			return;
+		}
+
+		LearningManagerNode.SetRound(Headword, Round);
+		RenderRound(Round);
+	}
+
+	// 点击「忘」：确认后按答错处理，进度重置到第 1 轮。
+	private void OnForgotPressed()
+	{
+		if (CurrentRecord == null || IsAnswered)
+			return;
+
+		var Headword = CurrentRecord.Headword;
+		DialogNode.ShowConfirm(
+			"忘记了这个单词？",
+			$"确定忘记「{Headword}」吗？\n会按答错处理，学习进度重置到第 1 轮。",
+			"忘记",
+			ApplyForgot);
+	}
+
+	// 按答错处理当前单词：重置轮次、记录错词，并展示词义。
+	private void ApplyForgot()
+	{
+		if (CurrentRecord == null)
+			return;
+
+		IsAnswered = true;
+		DisableAnswerButtons();
+		PassedRounds = 0;
+		UpdateProgressCircles();
+
+		LearningManagerNode.ResetToFirstRound(CurrentRecord.Headword);
+		LearningManagerNode.RecordMistake(CurrentRecord.Headword);
+		UpdateStats();
+		SetFeedback("已按答错处理，学习进度重置到第 1 轮。", ColorError);
+
+		// 未满三轮，单词回到队尾。
+		AdvanceQueue(false);
+		ShowMeaningReveal();
+		ShowContinueButton("继续");
 	}
 
 	// 答题后展示一次词义页：不论对错，都先把当前单词的意思完整呈现出来。
@@ -505,6 +744,8 @@ public partial class LearningView : VBoxContainer
 
 		MeaningPanelNode.Bind(CurrentEntry);
 		MeaningPanelNode.Visible = true;
+		// 词义面板带轻微缩放淡入。
+		UiMotion.FadeIn(MeaningPanelNode, 0.24f, 0f, 0.97f);
 	}
 
 	// ==================== 题目生成 ====================
@@ -607,7 +848,7 @@ public partial class LearningView : VBoxContainer
 		foreach (var OptionButton in OptionButtons)
 		{
 			if (OptionButton.Visible && OptionButton.Text == CorrectOptionText)
-				OptionButton.AddThemeColorOverride("font_color", ColorSuccess);
+				UiMotion.MarkAnswer(OptionButton, true);
 		}
 	}
 

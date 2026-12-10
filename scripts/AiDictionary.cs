@@ -105,7 +105,7 @@ public partial class AiDictionary : Node
 		SendRequest(Prompt, RequestKind.Convert);
 	}
 
-	// 请求 AI 补全词条缺失的信息：近义词、词组、例句、派生词与英文释义。
+	// 请求 AI 补全词条缺失的信息，并校对离线词库可能出错的音标与释义。
 	public void CompleteEntry(string Headword, string Translation)
 	{
 		var Clean = (Headword ?? string.Empty).Trim();
@@ -118,8 +118,9 @@ public partial class AiDictionary : Node
 			$"单词：{Clean}\n" +
 			$"已知中文释义：{Meaning}\n" +
 			"要求：\n" +
-			"1. headword 保持原单词，phonetic 提供 IPA 音标；\n" +
-			"2. senses 至少 1 条，translation 沿用已知中文释义，definition 填写简明英文释义；\n" +
+			"1. headword 保持原单词，phonetic 提供准确的 IPA 音标，若已知音标有误请直接纠正；\n" +
+			"2. senses 至少 1 条，translation 填写准确的中文释义，若已知释义有误请纠正，" +
+			"definition 填写简明英文释义；\n" +
 			"3. synonyms 至少 1 个英文近义词；phrases 至少 1 条常用搭配（含中文 meaning）；\n" +
 			"4. examples 至少 1 条例句（含中文 zh）；derivatives 要完整列出该词的常见派生词，" +
 			"覆盖名词、动词、形容词、副词等不同词性形式，不要遗漏，确实没有时可为空数组；\n" +

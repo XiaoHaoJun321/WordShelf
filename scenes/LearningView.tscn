@@ -1,4 +1,4 @@
-[gd_scene load_steps=3 format=3 uid="uid://cy1eij7y715ul"]
+[gd_scene format=3 uid="uid://cy1eij7y715ul"]
 
 [ext_resource type="Script" uid="uid://1p8uq1u7iylb" path="res://scripts/LearningView.cs" id="1_learning"]
 [ext_resource type="PackedScene" path="res://scenes/WordDetail.tscn" id="2_detail"]
@@ -15,78 +15,149 @@ corner_radius_top_right = 16
 corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
-[node name="LearningView" type="VBoxContainer" unique_id=1573163197 node_paths=PackedStringArray("RoundLabelNode", "WordLabelNode", "DetailLabelNode", "FeedbackLabelNode", "StatsLabelNode", "OptionsContainerNode", "OptionButton1Node", "OptionButton2Node", "OptionButton3Node", "OptionButton4Node", "ChoiceContainerNode", "KnowButtonNode", "UnknownButtonNode", "MeaningPanelNode", "ContinueButtonNode", "CardCenterNode", "EmptyStateNode", "EmptyTitleNode", "EmptyHintNode")]
+[node name="LearningView" type="VBoxContainer" unique_id=149687522 node_paths=PackedStringArray("IntroPanelNode", "StatsLabelNode", "StartButtonNode", "SessionRootNode", "ProgressRowNode", "ProgressCircle1Node", "ProgressCircle2Node", "ProgressCircle3Node", "ForgotButtonNode", "RoundLabelNode", "WordLabelNode", "DetailLabelNode", "FeedbackLabelNode", "OptionsContainerNode", "OptionButton1Node", "OptionButton2Node", "OptionButton3Node", "OptionButton4Node", "ChoiceContainerNode", "KnowButtonNode", "UnknownButtonNode", "MeaningPanelNode", "ContinueButtonNode", "CardCenterNode", "EmptyStateNode", "EmptyTitleNode", "EmptyHintNode")]
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 script = ExtResource("1_learning")
-RoundLabelNode = NodePath("CardCenter/Card/Margin/CardBody/RoundLabel")
-WordLabelNode = NodePath("CardCenter/Card/Margin/CardBody/WordLabel")
-DetailLabelNode = NodePath("CardCenter/Card/Margin/CardBody/DetailLabel")
-FeedbackLabelNode = NodePath("CardCenter/Card/Margin/CardBody/FeedbackLabel")
-StatsLabelNode = NodePath("TopBar/StatsLabel")
-OptionsContainerNode = NodePath("CardCenter/Card/Margin/CardBody/OptionsContainer")
-OptionButton1Node = NodePath("CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton1")
-OptionButton2Node = NodePath("CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton2")
-OptionButton3Node = NodePath("CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton3")
-OptionButton4Node = NodePath("CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton4")
-ChoiceContainerNode = NodePath("CardCenter/Card/Margin/CardBody/ChoiceContainer")
-KnowButtonNode = NodePath("CardCenter/Card/Margin/CardBody/ChoiceContainer/KnowButton")
-UnknownButtonNode = NodePath("CardCenter/Card/Margin/CardBody/ChoiceContainer/UnknownButton")
-MeaningPanelNode = NodePath("CardCenter/Card/Margin/CardBody/MeaningPanel")
-ContinueButtonNode = NodePath("CardCenter/Card/Margin/CardBody/ContinueButton")
-CardCenterNode = NodePath("CardCenter")
-EmptyStateNode = NodePath("EmptyState")
-EmptyTitleNode = NodePath("EmptyState/EmptyTitle")
-EmptyHintNode = NodePath("EmptyState/EmptyHint")
+IntroPanelNode = NodePath("IntroPanel")
+StatsLabelNode = NodePath("IntroPanel/StatsLabel")
+StartButtonNode = NodePath("IntroPanel/StartButton")
+SessionRootNode = NodePath("SessionRoot")
+ProgressRowNode = NodePath("SessionRoot/ProgressRow")
+ProgressCircle1Node = NodePath("SessionRoot/ProgressRow/Circle1")
+ProgressCircle2Node = NodePath("SessionRoot/ProgressRow/Circle2")
+ProgressCircle3Node = NodePath("SessionRoot/ProgressRow/Circle3")
+ForgotButtonNode = NodePath("SessionRoot/ProgressRow/ForgotButton")
+RoundLabelNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/RoundLabel")
+WordLabelNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/WordLabel")
+DetailLabelNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/DetailLabel")
+FeedbackLabelNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/FeedbackLabel")
+OptionsContainerNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer")
+OptionButton1Node = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton1")
+OptionButton2Node = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton2")
+OptionButton3Node = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton3")
+OptionButton4Node = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer/OptionButton4")
+ChoiceContainerNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/ChoiceContainer")
+KnowButtonNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/ChoiceContainer/KnowButton")
+UnknownButtonNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/ChoiceContainer/UnknownButton")
+MeaningPanelNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/MeaningPanel")
+ContinueButtonNode = NodePath("SessionRoot/CardCenter/Card/Margin/CardBody/ContinueButton")
+CardCenterNode = NodePath("SessionRoot/CardCenter")
+EmptyStateNode = NodePath("SessionRoot/EmptyState")
+EmptyTitleNode = NodePath("SessionRoot/EmptyState/EmptyTitle")
+EmptyHintNode = NodePath("SessionRoot/EmptyState/EmptyHint")
 
-[node name="TopBar" type="VBoxContainer" parent="." unique_id=967835907]
+[node name="IntroPanel" type="VBoxContainer" parent="." unique_id=1260536677]
 layout_mode = 2
-theme_override_constants/separation = 4
+size_flags_vertical = 3
+theme_override_constants/separation = 14
+alignment = 1
 
-[node name="Title" type="Label" parent="TopBar" unique_id=1926415358]
+[node name="Title" type="Label" parent="IntroPanel" unique_id=1083361195]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 26
 text = "单词学习"
+horizontal_alignment = 1
 
-[node name="StatsLabel" type="Label" parent="TopBar" unique_id=486934200]
+[node name="StatsLabel" type="Label" parent="IntroPanel" unique_id=479683044]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
-theme_override_font_sizes/font_size = 14
-text = "待学习 0 · 已记住 0"
+theme_override_font_sizes/font_size = 16
+text = "未学习 0 个单词"
+horizontal_alignment = 1
 
-[node name="CardCenter" type="ScrollContainer" parent="." unique_id=539111680]
+[node name="StartButton" type="Button" parent="IntroPanel" unique_id=1982937817]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "开始学习"
+
+[node name="SessionRoot" type="VBoxContainer" parent="." unique_id=1513713679]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 12
+
+[node name="ProgressRow" type="HBoxContainer" parent="SessionRoot" unique_id=208191377]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Circle1" type="Button" parent="SessionRoot/ProgressRow" unique_id=2113144948]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "第 1 轮"
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+
+[node name="Circle2" type="Button" parent="SessionRoot/ProgressRow" unique_id=499250852]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "第 2 轮"
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+
+[node name="Circle3" type="Button" parent="SessionRoot/ProgressRow" unique_id=303384359]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+tooltip_text = "第 3 轮"
+focus_mode = 0
+theme_override_font_sizes/font_size = 14
+
+[node name="Spacer" type="Control" parent="SessionRoot/ProgressRow" unique_id=270271571]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ForgotButton" type="Button" parent="SessionRoot/ProgressRow" unique_id=2017637260]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+tooltip_text = "忘记了这个单词：按答错处理并重置进度"
+focus_mode = 0
+theme_override_font_sizes/font_size = 20
+text = "忘记了"
+flat = true
+
+[node name="CardCenter" type="ScrollContainer" parent="SessionRoot" unique_id=87373774]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Card" type="PanelContainer" parent="CardCenter" unique_id=39198150]
+[node name="Card" type="PanelContainer" parent="SessionRoot/CardCenter" unique_id=2030394168]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="Margin" type="MarginContainer" parent="CardCenter/Card" unique_id=1242614401]
+[node name="Margin" type="MarginContainer" parent="SessionRoot/CardCenter/Card" unique_id=1376581473]
 layout_mode = 2
 theme_override_constants/margin_left = 20
 theme_override_constants/margin_top = 20
 theme_override_constants/margin_right = 20
 theme_override_constants/margin_bottom = 20
 
-[node name="CardBody" type="VBoxContainer" parent="CardCenter/Card/Margin" unique_id=1612523023]
+[node name="CardBody" type="VBoxContainer" parent="SessionRoot/CardCenter/Card/Margin" unique_id=1004604787]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="RoundLabel" type="Label" parent="CardCenter/Card/Margin/CardBody" unique_id=1659194930]
+[node name="RoundLabel" type="Label" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=1426419115]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.478431, 0.635294, 0.968627, 1)
 theme_override_font_sizes/font_size = 14
-text = "第 1 轮 / 共 3 轮"
+text = "选出正确的中文释义"
 
-[node name="WordLabel" type="Label" parent="CardCenter/Card/Margin/CardBody" unique_id=1779885974]
+[node name="WordLabel" type="Label" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=1202148042]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
@@ -95,7 +166,7 @@ text = "apple"
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="DetailLabel" type="Label" parent="CardCenter/Card/Margin/CardBody" unique_id=2083208257]
+[node name="DetailLabel" type="Label" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=495472899]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -104,12 +175,12 @@ theme_override_font_sizes/font_size = 20
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="OptionsContainer" type="VBoxContainer" parent="CardCenter/Card/Margin/CardBody" unique_id=980935645]
+[node name="OptionsContainer" type="VBoxContainer" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=1085181476]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="OptionButton1" type="Button" parent="CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=1725573178]
+[node name="OptionButton1" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=8410994]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -117,7 +188,7 @@ theme_override_font_sizes/font_size = 17
 text = "选项 1"
 autowrap_mode = 3
 
-[node name="OptionButton2" type="Button" parent="CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=1689879004]
+[node name="OptionButton2" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=1824388012]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -125,7 +196,7 @@ theme_override_font_sizes/font_size = 17
 text = "选项 2"
 autowrap_mode = 3
 
-[node name="OptionButton3" type="Button" parent="CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=209719203]
+[node name="OptionButton3" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=1873953413]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -133,7 +204,7 @@ theme_override_font_sizes/font_size = 17
 text = "选项 3"
 autowrap_mode = 3
 
-[node name="OptionButton4" type="Button" parent="CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=438567927]
+[node name="OptionButton4" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody/OptionsContainer" unique_id=293000504]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
@@ -141,13 +212,13 @@ theme_override_font_sizes/font_size = 17
 text = "选项 4"
 autowrap_mode = 3
 
-[node name="ChoiceContainer" type="VBoxContainer" parent="CardCenter/Card/Margin/CardBody" unique_id=1514875503]
+[node name="ChoiceContainer" type="VBoxContainer" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=643249717]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="KnowButton" type="Button" parent="CardCenter/Card/Margin/CardBody/ChoiceContainer" unique_id=1640024229]
+[node name="KnowButton" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody/ChoiceContainer" unique_id=1023687842]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
@@ -155,7 +226,7 @@ theme_override_colors/font_color = Color(0.498039, 0.823529, 0.541176, 1)
 theme_override_font_sizes/font_size = 18
 text = "认识"
 
-[node name="UnknownButton" type="Button" parent="CardCenter/Card/Margin/CardBody/ChoiceContainer" unique_id=239312894]
+[node name="UnknownButton" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody/ChoiceContainer" unique_id=1954528459]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
@@ -163,26 +234,26 @@ theme_override_colors/font_color = Color(0.94902, 0.545098, 0.509804, 1)
 theme_override_font_sizes/font_size = 18
 text = "不认识"
 
-[node name="FeedbackLabel" type="Label" parent="CardCenter/Card/Margin/CardBody" unique_id=845998364]
+[node name="FeedbackLabel" type="Label" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=1164904279]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
 theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 
-[node name="MeaningPanel" parent="CardCenter/Card/Margin/CardBody" unique_id=1755667527 instance=ExtResource("2_detail")]
+[node name="MeaningPanel" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=123757833 instance=ExtResource("2_detail")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ContinueButton" type="Button" parent="CardCenter/Card/Margin/CardBody" unique_id=73773831]
+[node name="ContinueButton" type="Button" parent="SessionRoot/CardCenter/Card/Margin/CardBody" unique_id=1575869099]
 unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 text = "继续"
 
-[node name="EmptyState" type="VBoxContainer" parent="." unique_id=232371394]
+[node name="EmptyState" type="VBoxContainer" parent="SessionRoot" unique_id=1086231016]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
@@ -190,7 +261,7 @@ size_flags_vertical = 3
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="EmptyTitle" type="Label" parent="EmptyState" unique_id=370022357]
+[node name="EmptyTitle" type="Label" parent="SessionRoot/EmptyState" unique_id=1312481889]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
@@ -198,7 +269,7 @@ theme_override_font_sizes/font_size = 20
 text = "还没有学习中的单词"
 horizontal_alignment = 1
 
-[node name="EmptyHint" type="Label" parent="EmptyState" unique_id=740883426]
+[node name="EmptyHint" type="Label" parent="SessionRoot/EmptyState" unique_id=1194016847]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)

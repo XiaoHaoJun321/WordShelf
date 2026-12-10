@@ -11,6 +11,8 @@ public partial class EntryEditDialog : CanvasLayer
 	[Export] public Control OverlayNode { get; set; }
 	[Export] public ColorRect ScrimNode { get; set; }
 	[Export] public MarginContainer CenterNode { get; set; }
+	// 弹窗面板：播放打开与关闭动画。
+	[Export] public Control DialogPanelNode { get; set; }
 	[Export] public Label TitleLabelNode { get; set; }
 	[Export] public LineEdit PhoneticInputNode { get; set; }
 	[Export] public TextEdit SensesInputNode { get; set; }
@@ -63,6 +65,7 @@ public partial class EntryEditDialog : CanvasLayer
 
 		Visible = true;
 		UpdateLayout();
+		UiMotion.PlayPanelOpen(this, ScrimNode, DialogPanelNode);
 	}
 
 	// ==================== 保存与关闭 ====================
@@ -81,6 +84,8 @@ public partial class EntryEditDialog : CanvasLayer
 		CurrentEntry.Phrases = ParsePhrases(PhrasesInputNode.Text);
 		CurrentEntry.Examples = ParseExamples(ExamplesInputNode.Text);
 		CurrentEntry.Derivatives = ParseDerivatives(DerivativesInputNode.Text);
+		// 手动编辑过的词条不再让 AI 补全覆盖其音标与释义。
+		CurrentEntry.Source = "user";
 
 		DictionaryStoreNode?.SaveStore();
 
@@ -91,9 +96,16 @@ public partial class EntryEditDialog : CanvasLayer
 
 	private void Close()
 	{
-		Visible = false;
+		// 立即清空编辑状态，避免关闭动画期间重复保存；隐藏放到动画结束后。
 		CurrentEntry = null;
 		SavedAction = null;
+		UiMotion.PlayPanelClose(this, ScrimNode, DialogPanelNode, FinishClose);
+	}
+
+	// 关闭动画结束后真正隐藏编辑器。
+	private void FinishClose()
+	{
+		Visible = false;
 	}
 
 	private void OnScrimInput(InputEvent Event)

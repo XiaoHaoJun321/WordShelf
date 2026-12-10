@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c7gsjudd1phn6" path="res://scripts/SettingsView.cs" id="1_settings"]
 [ext_resource type="Script" uid="uid://bpvu7l4fpn5k3" path="res://scripts/BackgroundCarousel.cs" id="2_carousel"]
+[ext_resource type="Texture2D" path="res://assets/icons/chevron-right.svg" id="3_chevron_right"]
+[ext_resource type="Texture2D" path="res://assets/icons/chevron-down.svg" id="4_chevron_down"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 bg_color = Color(0.105882, 0.12549, 0.160784, 0.58)
@@ -15,7 +17,7 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[node name="SettingsView" type="VBoxContainer" unique_id=216724860 node_paths=PackedStringArray("BaseUrlInputNode", "ApiKeyInputNode", "ModelInputNode", "SaveButtonNode", "HintLabelNode", "StatusLabelNode", "BuiltInCarouselNode", "BgModeOptionNode", "BgColorPickerNode", "BgImagePathInputNode", "BgChooseImageButtonNode", "BgStatusLabelNode", "ReviewModeOptionNode", "ReviewDelayOptionNode", "ReviewDelayHoursRowNode", "ReviewDelayHoursNode", "ReviewLimitOptionNode", "LearningOrderOptionNode", "ShowEnglishDefinitionCheckBoxNode", "CurrentDictionaryLabelNode", "ProgressLabelNode", "ProgressSliderNode", "IncludeMyDictionaryCheckBoxNode", "DictionaryListContainerNode")]
+[node name="SettingsView" type="VBoxContainer" unique_id=216724860 node_paths=PackedStringArray("BaseUrlInputNode", "ApiKeyInputNode", "ModelInputNode", "SaveButtonNode", "HintLabelNode", "StatusLabelNode", "BuiltInCarouselNode", "BgModeOptionNode", "BgColorPickerNode", "BgImagePathInputNode", "BgChooseImageButtonNode", "BgStatusLabelNode", "ReviewModeOptionNode", "ReviewDelayOptionNode", "ReviewDelayHoursRowNode", "ReviewDelayHoursNode", "ReviewLimitOptionNode", "LearningOrderOptionNode", "ShowEnglishDefinitionCheckBoxNode", "CurrentDictionaryLabelNode", "ProgressLabelNode", "ProgressSliderNode", "IncludeMyDictionaryCheckBoxNode", "DictionaryListContainerNode", "DictionaryListToggleNode", "DictionaryChevronNode", "DictionaryListBoxNode", "DictionaryListContentNode", "CurrentDictionaryHintNode")]
 size_flags_vertical = 3
 theme_override_constants/separation = 16
 script = ExtResource("1_settings")
@@ -42,7 +44,12 @@ CurrentDictionaryLabelNode = NodePath("Body/Content/Scroll/ContentMargin/Content
 ProgressLabelNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow/TaskProgressHeader/TaskProgressLabel")
 ProgressSliderNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskProgressRow/TaskProgressSlider")
 IncludeMyDictionaryCheckBoxNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/TaskIncludeCheckBox")
-DictionaryListContainerNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryList")
+DictionaryListContainerNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox/DictionaryListContent/DictionaryList")
+DictionaryListToggleNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryHeaderRow/DictionaryListToggle")
+DictionaryChevronNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryHeaderRow/DictionaryChevron")
+DictionaryListBoxNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox")
+DictionaryListContentNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox/DictionaryListContent")
+CurrentDictionaryHintNode = NodePath("Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox/DictionaryListContent/CurrentDictionaryHint")
 
 [node name="TopBar" type="HBoxContainer" parent="." unique_id=1983386685]
 layout_mode = 2
@@ -212,7 +219,7 @@ text = "学习任务"
 layout_mode = 2
 theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
 theme_override_font_sizes/font_size = 14
-text = "管理已导入的词典与学习进度。点击词典可切换当前词典，长按词典可重命名、查看单词目录或删除。"
+text = "管理已导入的词典与学习进度。点击词典可切换当前词典，点击右侧按钮可重命名、查看单词目录或删除。"
 autowrap_mode = 3
 
 [node name="TaskCurrentRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1352638582]
@@ -265,13 +272,50 @@ layout_mode = 2
 tooltip_text = "开启后，学习当前词典时也会把「我的词典」里的星标单词一起加入"
 text = "学习时包含「我的词典」"
 
-[node name="TaskListTitle" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=89651465]
+[node name="DictionaryHeaderRow" type="HBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=662814579]
 layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DictionaryListToggle" type="Button" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryHeaderRow" unique_id=89651465]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.909804, 0.92549, 0.956863, 1)
 theme_override_font_sizes/font_size = 16
+focus_mode = 0
+flat = true
+alignment = 0
 text = "导入的词典"
 
-[node name="DictionaryList" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=1232132091]
+[node name="DictionaryChevron" type="Button" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryHeaderRow" unique_id=782345641]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(36, 32)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+flat = true
+icon = ExtResource("3_chevron_right")
+
+[node name="DictionaryListBox" type="Control" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection" unique_id=564123891]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 0)
+
+[node name="DictionaryListContent" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox" unique_id=432198765]
+unique_name_in_owner = true
+theme_override_constants/separation = 6
+
+[node name="CurrentDictionaryHint" type="Label" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox/DictionaryListContent" unique_id=312459876]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.603922, 0.643137, 0.721569, 1)
+theme_override_font_sizes/font_size = 14
+text = "当前词典：暂无"
+clip_text = true
+text_overrun_behavior = 3
+
+[node name="DictionaryList" type="VBoxContainer" parent="Body/Content/Scroll/ContentMargin/ContentBody/TaskSection/DictionaryListBox/DictionaryListContent" unique_id=1232132091]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8

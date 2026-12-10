@@ -13,12 +13,16 @@ config_version=5
 config/name="Wordshelf"
 run/main_scene="res://scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
-config/icon="res://icon.svg"
+boot_splash/bg_color=Color(0.043, 0.063, 0.125, 1)
+boot_splash/stretch_mode=0
+boot_splash/image="res://assets/branding/boot_solid.png"
+config/icon="res://assets/branding/app_icon.png"
 
 [autoload]
 
 ApiConfig="*res://scripts/ApiConfig.cs"
 DictionaryStore="*res://scripts/DictionaryStore.cs"
+DictionarySources="*res://scripts/DictionarySources.cs"
 AiDictionary="*res://scripts/AiDictionary.cs"
 LearningManager="*res://scripts/LearningManager.cs"
 WindowEffects="*res://scripts/WindowEffects.cs"
@@ -55,3 +59,4 @@ theme/custom_font="res://assets/theme/MainFont.tres"
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true

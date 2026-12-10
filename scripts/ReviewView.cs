@@ -214,6 +214,8 @@ public partial class ReviewView : VBoxContainer
 		MeaningPanelNode.Visible = false;
 		ContinueButtonNode.Visible = false;
 		ContinueButtonNode.Text = "继续";
+		// 换词时让复习面板淡入，避免内容瞬切。
+		UiMotion.FadeIn(SessionPanelNode, 0.18f);
 	}
 
 	private bool FindCurrentEntry()
@@ -302,6 +304,9 @@ public partial class ReviewView : VBoxContainer
 				RenderLearningRoundOne();
 				break;
 		}
+
+		// 进入下一轮时让面板淡入，弱化内容瞬切。
+		UiMotion.FadeIn(SessionPanelNode, 0.18f);
 	}
 
 	private void RenderLearningRoundOne()
@@ -322,7 +327,7 @@ public partial class ReviewView : VBoxContainer
 			OptionButton.Visible = Index < Options.Count;
 			OptionButton.Text = Index < Options.Count ? Options[Index] : string.Empty;
 			OptionButton.Disabled = false;
-			OptionButton.RemoveThemeColorOverride("font_color");
+			UiMotion.ResetAnswer(OptionButton);
 		}
 
 		OptionsContainerNode.Visible = true;
@@ -361,14 +366,15 @@ public partial class ReviewView : VBoxContainer
 
 		if (ClickedButton.Text == CorrectOptionText)
 		{
-			ClickedButton.AddThemeColorOverride("font_color", ColorSuccess);
+			UiMotion.MarkAnswer(ClickedButton, true);
 			LearningManagerNode.SetRound(CurrentEntry.Headword, 2);
 			PendingNextRound = 2;
 			SetFeedback("回答正确，进入第 2 轮。", ColorSuccess);
 		}
 		else
 		{
-			ClickedButton.AddThemeColorOverride("font_color", ColorError);
+			UiMotion.MarkAnswer(ClickedButton, false);
+			UiMotion.Shake(ClickedButton);
 			HighlightCorrectOption();
 			LearningManagerNode.ResetToFirstRound(CurrentEntry.Headword);
 			LearningManagerNode.RecordMistake(CurrentEntry.Headword);
@@ -462,6 +468,7 @@ public partial class ReviewView : VBoxContainer
 		IsLearningInline = false;
 		SessionPanelNode.Visible = false;
 		ResultPanelNode.Visible = true;
+		UiMotion.FadeIn(ResultPanelNode, 0.22f);
 		ResultTitleNode.Text = "已结束本次复习";
 		ResultHintNode.Text = $"本次共作答 {Math.Min(QueueIndex + 1, Queue.Count)} 个单词，认识 {KnownCount} 个。";
 	}
@@ -472,6 +479,7 @@ public partial class ReviewView : VBoxContainer
 		UpdateStats();
 		SessionPanelNode.Visible = false;
 		ResultPanelNode.Visible = true;
+		UiMotion.FadeIn(ResultPanelNode, 0.22f);
 		ResultTitleNode.Text = "本轮复习完成";
 		ResultHintNode.Text = $"共复习 {Queue.Count} 个单词，认识 {KnownCount} 个。不认识的单词已完成学习，明天会再次进入复习。";
 	}
@@ -481,6 +489,7 @@ public partial class ReviewView : VBoxContainer
 	{
 		SessionPanelNode.Visible = false;
 		ResultPanelNode.Visible = true;
+		UiMotion.FadeIn(ResultPanelNode, 0.22f);
 		ResultTitleNode.Text = "暂无可复习的单词";
 
 		if (Mode == ReviewConfig.ReviewModeMistake)
@@ -505,6 +514,8 @@ public partial class ReviewView : VBoxContainer
 
 		MeaningPanelNode.Bind(CurrentEntry);
 		MeaningPanelNode.Visible = true;
+		// 词义面板带轻微缩放淡入。
+		UiMotion.FadeIn(MeaningPanelNode, 0.24f, 0f, 0.97f);
 	}
 
 	// ==================== 题目生成 ====================
@@ -607,7 +618,7 @@ public partial class ReviewView : VBoxContainer
 		foreach (var OptionButton in OptionButtons)
 		{
 			if (OptionButton.Visible && OptionButton.Text == CorrectOptionText)
-				OptionButton.AddThemeColorOverride("font_color", ColorSuccess);
+				UiMotion.MarkAnswer(OptionButton, true);
 		}
 	}
 

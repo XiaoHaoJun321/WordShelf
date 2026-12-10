@@ -14,13 +14,14 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[node name="EntryEditDialog" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "TitleLabelNode", "PhoneticInputNode", "SensesInputNode", "SynonymsInputNode", "PhrasesInputNode", "ExamplesInputNode", "DerivativesInputNode", "CancelButtonNode", "SaveButtonNode")]
+[node name="EntryEditDialog" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "DialogPanelNode", "TitleLabelNode", "PhoneticInputNode", "SensesInputNode", "SynonymsInputNode", "PhrasesInputNode", "ExamplesInputNode", "DerivativesInputNode", "CancelButtonNode", "SaveButtonNode")]
 layer = 22
 visible = false
 script = ExtResource("1_edit")
 OverlayNode = NodePath("Overlay")
 ScrimNode = NodePath("Overlay/Scrim")
 CenterNode = NodePath("Overlay/Center")
+DialogPanelNode = NodePath("Overlay/Center/VBox/Dialog")
 TitleLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Title")
 PhoneticInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/PhoneticField/PhoneticInput")
 SensesInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Scroll/Form/SensesField/SensesInput")

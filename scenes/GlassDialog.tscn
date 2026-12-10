@@ -14,13 +14,14 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[node name="GlassDialog" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "TitleLabelNode", "MessageLabelNode", "InputNode", "ListItemsNode", "OptionsNode", "CancelButtonNode", "PrimaryButtonNode")]
+[node name="GlassDialog" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "DialogPanelNode", "TitleLabelNode", "MessageLabelNode", "InputNode", "ListItemsNode", "OptionsNode", "CancelButtonNode", "PrimaryButtonNode")]
 layer = 20
 visible = false
 script = ExtResource("1_dialog")
 OverlayNode = NodePath("Overlay")
 ScrimNode = NodePath("Overlay/Scrim")
 CenterNode = NodePath("Overlay/Center")
+DialogPanelNode = NodePath("Overlay/Center/VBox/Dialog")
 TitleLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Title")
 MessageLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Message")
 InputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Input")

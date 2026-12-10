@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scripts/WordDetail.cs" id="1_detail"]
 [ext_resource type="Texture2D" path="res://assets/icons/pencil.svg" id="2_pencil"]
+[ext_resource type="Texture2D" path="res://assets/icons/refresh.svg" id="3_refresh"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_note"]
 bg_color = Color(1, 1, 1, 0.05)
@@ -15,13 +16,15 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="WordDetail" type="VBoxContainer" node_paths=PackedStringArray("HeadwordLabelNode", "PhoneticLabelNode", "EditButtonNode", "ActionSlotNode", "SensesContainerNode", "SynonymsTitleNode", "SynonymsLabelNode", "PhrasesTitleNode", "PhrasesContainerNode", "ExamplesTitleNode", "ExamplesContainerNode", "DerivativesTitleNode", "DerivativesContainerNode", "CompletionBarNode", "CompleteButtonNode", "CompletionStatusLabelNode", "NoteTextEditNode")]
+[node name="WordDetail" type="VBoxContainer" node_paths=PackedStringArray("HeadwordLabelNode", "PhoneticLabelNode", "EditButtonNode", "UpdateButtonNode", "TagsLabelNode", "ActionSlotNode", "SensesContainerNode", "SynonymsTitleNode", "SynonymsLabelNode", "PhrasesTitleNode", "PhrasesContainerNode", "ExamplesTitleNode", "ExamplesContainerNode", "DerivativesTitleNode", "DerivativesContainerNode", "CompletionBarNode", "CompletionStatusLabelNode", "NoteTextEditNode")]
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 script = ExtResource("1_detail")
 HeadwordLabelNode = NodePath("Header/HeadwordLabel")
 PhoneticLabelNode = NodePath("PhoneticRow/PhoneticLabel")
 EditButtonNode = NodePath("PhoneticRow/EditButton")
+UpdateButtonNode = NodePath("PhoneticRow/UpdateButton")
+TagsLabelNode = NodePath("TagsLabel")
 ActionSlotNode = NodePath("Header/ActionSlot")
 SensesContainerNode = NodePath("SensesContainer")
 SynonymsTitleNode = NodePath("SynonymsTitle")
@@ -33,7 +36,6 @@ ExamplesContainerNode = NodePath("ExamplesContainer")
 DerivativesTitleNode = NodePath("DerivativesTitle")
 DerivativesContainerNode = NodePath("DerivativesContainer")
 CompletionBarNode = NodePath("CompletionBar")
-CompleteButtonNode = NodePath("CompletionBar/CompleteButton")
 CompletionStatusLabelNode = NodePath("CompletionBar/CompletionStatusLabel")
 NoteTextEditNode = NodePath("NoteBox/NoteMargin/NoteTextEdit")
 
@@ -83,6 +85,30 @@ theme_override_constants/icon_max_width = 18
 flat = true
 icon = ExtResource("2_pencil")
 icon_alignment = 1
+
+[node name="UpdateButton" type="Button" parent="PhoneticRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+tooltip_text = "更新词条信息"
+theme_override_colors/icon_normal_color = Color(1, 1, 1, 0.55)
+theme_override_colors/icon_hover_color = Color(1, 1, 1, 0.9)
+theme_override_colors/icon_focus_color = Color(1, 1, 1, 0.55)
+theme_override_colors/icon_pressed_color = Color(1, 1, 1, 0.7)
+theme_override_constants/icon_max_width = 18
+flat = true
+icon = ExtResource("3_refresh")
+icon_alignment = 1
+
+[node name="TagsLabel" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.776471, 0.435294, 1)
+theme_override_font_sizes/font_size = 12
+autowrap_mode = 3
 
 [node name="SensesContainer" type="VBoxContainer" parent="."]
 unique_name_in_owner = true
@@ -149,12 +175,6 @@ unique_name_in_owner = true
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
-
-[node name="CompleteButton" type="Button" parent="CompletionBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-text = "补全缺失信息（例句 / 词组 / 近义词 / 派生词）"
 
 [node name="CompletionStatusLabel" type="Label" parent="CompletionBar"]
 unique_name_in_owner = true

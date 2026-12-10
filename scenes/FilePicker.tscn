@@ -14,13 +14,14 @@ corner_radius_top_right = 14
 corner_radius_bottom_right = 14
 corner_radius_bottom_left = 14
 
-[node name="FilePicker" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "TitleLabelNode", "UpButtonNode", "PathInputNode", "ItemsNode", "HintLabelNode", "CancelButtonNode", "SelectButtonNode")]
+[node name="FilePicker" type="CanvasLayer" node_paths=PackedStringArray("OverlayNode", "ScrimNode", "CenterNode", "DialogPanelNode", "TitleLabelNode", "UpButtonNode", "PathInputNode", "ItemsNode", "HintLabelNode", "CancelButtonNode", "SelectButtonNode")]
 layer = 21
 visible = false
 script = ExtResource("1_picker")
 OverlayNode = NodePath("Overlay")
 ScrimNode = NodePath("Overlay/Scrim")
 CenterNode = NodePath("Overlay/Center")
+DialogPanelNode = NodePath("Overlay/Center/VBox/Dialog")
 TitleLabelNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/Title")
 UpButtonNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/PathRow/UpButton")
 PathInputNode = NodePath("Overlay/Center/VBox/Dialog/Margin/Body/PathRow/PathInput")

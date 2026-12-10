@@ -61,6 +61,10 @@ public partial class ImportPanel : Control
 	[Export] public Button CloseButtonNode { get; set; }
 	// 弹窗居中容器：控制面板宽度与左右留白。
 	[Export] public MarginContainer DialogCenterNode { get; set; }
+	// 遮罩层：打开与关闭时淡入淡出。
+	[Export] public ColorRect ScrimNode { get; set; }
+	// 弹窗面板：播放打开与关闭动画。
+	[Export] public Control DialogPanelNode { get; set; }
 
 	// ==================== 自动加载 ====================
 
@@ -122,9 +126,16 @@ public partial class ImportPanel : Control
 		AiConvertButtonNode.Disabled = false;
 		SetStatus("选择 JSON 或文本文件后会自动检测格式。", ColorMuted);
 		Visible = true;
+		UiMotion.PlayPanelOpen(this, ScrimNode, DialogPanelNode);
 	}
 
 	public void ClosePanel()
+	{
+		UiMotion.PlayPanelClose(this, ScrimNode, DialogPanelNode, FinishClose);
+	}
+
+	// 关闭动画结束后真正隐藏面板。
+	private void FinishClose()
 	{
 		Visible = false;
 	}

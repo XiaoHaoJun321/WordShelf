@@ -17,6 +17,10 @@ public partial class WordDetail : VBoxContainer
 	[Export] public Label PhoneticLabelNode { get; set; }
 	// 编辑按钮：位于音标行右侧，打开词条编辑对话框。
 	[Export] public Button EditButtonNode { get; set; }
+	// 更新按钮：位于编辑按钮右侧，确认后先查基础词库、再按需调用 AI。
+	[Export] public Button UpdateButtonNode { get; set; }
+	// 考试标签：显示 CET-4、考研等离线词库标签。
+	[Export] public Label TagsLabelNode { get; set; }
 	// 操作按钮插槽：由使用方按需放入按钮。
 	[Export] public HBoxContainer ActionSlotNode { get; set; }
 	// 释义列表容器。
@@ -37,10 +41,8 @@ public partial class WordDetail : VBoxContainer
 	[Export] public Label DerivativesTitleNode { get; set; }
 	// 派生词列表容器。
 	[Export] public VBoxContainer DerivativesContainerNode { get; set; }
-	// 补全提示容器：词条缺失信息时显示。
+	// 补全提示容器：仅在更新后显示一行结果说明。
 	[Export] public VBoxContainer CompletionBarNode { get; set; }
-	// 补全按钮：点击后请求 AI 补全缺失信息。
-	[Export] public Button CompleteButtonNode { get; set; }
 	// 补全状态提示文字。
 	[Export] public Label CompletionStatusLabelNode { get; set; }
 	// 注释输入框。
@@ -56,10 +58,14 @@ public partial class WordDetail : VBoxContainer
 	private bool NoteDirty;
 	// 词典数据存储（自动加载单例）。
 	private DictionaryStore DictionaryStoreNode;
+	// 离线词库来源（自动加载单例）：为缺少标签的旧词条补标签。
+	private DictionarySources DictionarySourcesNode;
 	// 偏好配置（自动加载单例）：控制是否显示英文释义说明。
 	private ReviewConfig ReviewConfigNode;
 	// AI 词典（自动加载单例）：补全缺失信息。
 	private AiDictionary AiDictionaryNode;
+	// 应用内对话框（自动加载单例）：更新前确认。
+	private GlassDialog DialogNode;
 	// 是否正在为本词条请求补全。
 	private bool IsCompleting;
 	// 正在补全的词头，用于过滤其他词条的补全结果。
@@ -68,12 +74,14 @@ public partial class WordDetail : VBoxContainer
 	public override void _Ready()
 	{
 		DictionaryStoreNode = GetNode<DictionaryStore>("/root/DictionaryStore");
+		DictionarySourcesNode = GetNode<DictionarySources>("/root/DictionarySources");
 		ReviewConfigNode = GetNode<ReviewConfig>("/root/ReviewConfig");
 		AiDictionaryNode = GetNode<AiDictionary>("/root/AiDictionary");
+		DialogNode = GetNode<GlassDialog>("/root/GlassDialog");
 		ReviewConfigNode.ShowEnglishDefinitionChanged += OnShowEnglishDefinitionChanged;
 		AiDictionaryNode.CompletionSucceeded += OnCompletionSucceeded;
 		AiDictionaryNode.CompletionFailed += OnCompletionFailed;
-		CompleteButtonNode.Pressed += OnCompletePressed;
+		UpdateButtonNode.Pressed += OnUpdatePressed;
 		EditButtonNode.Pressed += OnEditPressed;
 		NoteTextEditNode.TextChanged += OnNoteTextChanged;
 		NoteTextEditNode.FocusExited += OnNoteFocusExited;
@@ -89,6 +97,20 @@ public partial class WordDetail : VBoxContainer
 		var Phonetic = (Entry.Phonetic ?? string.Empty).Trim();
 		PhoneticLabelNode.Text = Phonetic;
 		PhoneticLabelNode.Visible = Phonetic.Length > 0;
+
+		// 已导入或早期缓存下来的词条没有考试标签：按需从离线词库补一次。
+		if ((Entry.Tags == null || Entry.Tags.Count == 0) && DictionarySourcesNode != null)
+			DictionarySourcesNode.EnrichTags(Entry);
+
+		// 考试标签：只对带标签的词条显示。
+		var TagLabels = new List<string>();
+		foreach (var Code in Entry.Tags ?? new List<string>())
+		{
+			if (!string.IsNullOrWhiteSpace(Code))
+				TagLabels.Add(DictionaryTags.ToLabel(Code));
+		}
+		TagsLabelNode.Text = string.Join(" · ", TagLabels);
+		TagsLabelNode.Visible = TagLabels.Count > 0;
 
 		SuppressNoteEvents = true;
 		NoteTextEditNode.Text = Entry.Note ?? string.Empty;
@@ -146,6 +168,7 @@ public partial class WordDetail : VBoxContainer
 		}
 
 		CompletionStatusLabelNode.Text = string.Empty;
+		CompletionBarNode.Visible = false;
 		UpdateCompletionBar();
 	}
 
@@ -160,44 +183,122 @@ public partial class WordDetail : VBoxContainer
 		Dialog?.Open(CurrentEntry, () => Bind(CurrentEntry));
 	}
 
-	// ==================== AI 补全 ====================
-	// 缺少近义词、词组、例句或派生词时显示补全入口。
+	// ==================== 更新词条 ====================
+
+	// 更新按钮状态：有缺失内容时图标转琥珀色，tooltip 里说明缺什么、上次何时更新。
 	private void UpdateCompletionBar()
 	{
+		if (UpdateButtonNode == null)
+			return;
+
 		if (CurrentEntry == null)
 		{
-			CompletionBarNode.Visible = false;
+			UpdateButtonNode.Disabled = false;
+			UpdateButtonNode.Modulate = Colors.White;
+			UpdateButtonNode.TooltipText = "更新词条信息";
 			return;
 		}
 
-		CompletionBarNode.Visible = HasMissingSections(CurrentEntry);
-
-		var CompletingThis = IsCompleting
-			&& string.Equals(CompletingHeadword, CurrentEntry.Headword, StringComparison.OrdinalIgnoreCase);
-		CompleteButtonNode.Disabled = IsCompleting;
-		CompleteButtonNode.Text = CompletingThis
-			? "正在补全…"
-			: "补全缺失信息（例句 / 词组 / 近义词 / 派生词）";
+		var Missing = DescribeMissing(CurrentEntry);
+		UpdateButtonNode.Disabled = IsCompleting;
+		UpdateButtonNode.TooltipText = Missing.Length == 0
+			? $"更新词条信息（上次更新：{FormatUpdatedAt(CurrentEntry.UpdatedAt)}）"
+			: $"更新词条信息（缺：{Missing}）";
+		UpdateButtonNode.Modulate = Missing.Length == 0
+			? Colors.White
+			: new Color(1f, 0.82f, 0.45f);
 	}
 
-	private static bool HasMissingSections(DictionaryEntry Entry)
+	// 列出词条缺失的内容；音标为旧式转写时也算缺失，因为显示出来就是错的。
+	private static string DescribeMissing(DictionaryEntry Entry)
 	{
-		return (Entry.Synonyms?.Count ?? 0) == 0
-			|| (Entry.Phrases?.Count ?? 0) == 0
-			|| (Entry.Examples?.Count ?? 0) == 0
-			|| (Entry.Derivatives?.Count ?? 0) == 0;
+		var Parts = new List<string>();
+		if (DictionarySources.IsLegacyPhonetic(Entry.Phonetic))
+			Parts.Add("音标");
+		if ((Entry.Synonyms?.Count ?? 0) == 0)
+			Parts.Add("近义词");
+		if ((Entry.Phrases?.Count ?? 0) == 0)
+			Parts.Add("词组");
+		if ((Entry.Examples?.Count ?? 0) == 0)
+			Parts.Add("例句");
+		if ((Entry.Derivatives?.Count ?? 0) == 0)
+			Parts.Add("派生词");
+		return string.Join("、", Parts);
 	}
 
-	private void OnCompletePressed()
+	// 时间戳转成本地时间文本；0 表示从来没更新过。
+	private static string FormatUpdatedAt(long Seconds)
 	{
-		if (CurrentEntry == null || IsCompleting || !HasMissingSections(CurrentEntry))
+		if (Seconds <= 0)
+			return "从未更新";
+		return DateTimeOffset.FromUnixTimeSeconds(Seconds).ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+	}
+
+	// 更新按钮：先弹确认框说明现状与费用，确认后才真正发起更新。
+	private void OnUpdatePressed()
+	{
+		if (CurrentEntry == null || IsCompleting)
 			return;
 
+		var Missing = DescribeMissing(CurrentEntry);
+		var Known = DictionarySourcesNode != null
+			&& DictionarySourcesNode.LookupAny(CurrentEntry.Headword) != null;
+
+		var Lines = new List<string>
+		{
+			CurrentEntry.Headword,
+			$"上次更新：{FormatUpdatedAt(CurrentEntry.UpdatedAt)}",
+			Missing.Length == 0 ? "当前内容完整，更新会让 AI 重新校对音标与释义。" : $"缺少内容：{Missing}",
+			string.Empty,
+			Known
+				? "会先查内置离线词库（不产生费用），未被覆盖的内容再调用 AI。"
+				: "内置离线词库未收录该词，将直接调用 AI 接口，可能产生费用。",
+		};
+
+		DialogNode.ShowConfirm("更新词条信息", string.Join("\n", Lines), "更新", RunUpdate);
+	}
+
+	// 执行更新：先走内置离线词库（基础词库 → 全量 ECDICT），仍有缺口才交给 AI。
+	private void RunUpdate()
+	{
+		if (CurrentEntry == null)
+			return;
+
+		CompletionBarNode.Visible = true;
+		CompletionStatusLabelNode.Text = string.Empty;
 		IsCompleting = true;
 		CompletingHeadword = CurrentEntry.Headword;
-		CompletionStatusLabelNode.Text = string.Empty;
+
+		if (TryCompleteOffline())
+		{
+			IsCompleting = false;
+			CompletingHeadword = string.Empty;
+			UpdateCompletionBar();
+			return;
+		}
+
+		CompletionStatusLabelNode.Text = "正在调用 AI 更新…";
 		UpdateCompletionBar();
 		AiDictionaryNode.CompleteEntry(CurrentEntry.Headword, GetPrimaryTranslation(CurrentEntry));
+	}
+
+	// 用内置离线词库更新当前词条；命中并真的补上内容时返回 true。
+	private bool TryCompleteOffline()
+	{
+		if (CurrentEntry == null || DictionarySourcesNode == null)
+			return false;
+
+		var Hit = DictionarySourcesNode.LookupAny(CurrentEntry.Headword);
+		if (Hit == null)
+			return false;
+
+		if (!DictionaryStoreNode.ApplyBaseCompletion(CurrentEntry.Headword, Hit))
+			return false;
+
+		Bind(CurrentEntry);
+		CompletionBarNode.Visible = true;
+		CompletionStatusLabelNode.Text = "已用内置离线词库更新（未调用 AI）。";
+		return true;
 	}
 
 	private void OnCompletionSucceeded(string Headword, List<DictionaryEntry> Entries)
@@ -214,8 +315,9 @@ public partial class WordDetail : VBoxContainer
 		var Changed = Completion != null && DictionaryStoreNode.ApplyCompletion(CurrentEntry.Headword, Completion);
 
 		Bind(CurrentEntry);
+		CompletionBarNode.Visible = true;
 		CompletionStatusLabelNode.Text = Changed
-			? "已补全缺失的信息。"
+			? $"已更新词条信息（{FormatUpdatedAt(CurrentEntry.UpdatedAt)}）。"
 			: "AI 没有返回新的内容，请稍后再试。";
 	}
 
@@ -228,6 +330,7 @@ public partial class WordDetail : VBoxContainer
 
 		IsCompleting = false;
 		CompletingHeadword = string.Empty;
+		CompletionBarNode.Visible = true;
 		CompletionStatusLabelNode.Text = Message;
 		UpdateCompletionBar();
 	}
@@ -279,6 +382,9 @@ public partial class WordDetail : VBoxContainer
 		if (SuppressNoteEvents || CurrentEntry == null)
 			return;
 		CurrentEntry.Note = NoteTextEditNode.Text;
+		// 基础词条一旦写入注释就变成用户数据，否则保存时会被过滤掉。
+		if (string.Equals(CurrentEntry.Source, "base", StringComparison.OrdinalIgnoreCase))
+			CurrentEntry.Source = "user";
 		NoteDirty = true;
 	}
 

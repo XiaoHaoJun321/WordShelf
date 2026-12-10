@@ -14,6 +14,8 @@ public partial class GlassDialog : CanvasLayer
 	[Export] public ColorRect ScrimNode { get; set; }
 	// 居中容器：负责限制面板最大宽度。
 	[Export] public MarginContainer CenterNode { get; set; }
+	// 弹窗面板：播放打开与关闭动画。
+	[Export] public Control DialogPanelNode { get; set; }
 	// 标题标签。
 	[Export] public Label TitleLabelNode { get; set; }
 	// 说明文字标签。
@@ -36,6 +38,8 @@ public partial class GlassDialog : CanvasLayer
 	private Action PrimaryAction;
 	// 输入框确认后执行的动作。
 	private Action<string> InputAction;
+	// 是否正在播放关闭动画：期间忽略重复点击，避免动作执行两次。
+	private bool IsClosing;
 
 	public override void _Ready()
 	{
@@ -117,6 +121,9 @@ public partial class GlassDialog : CanvasLayer
 			var Callback = Item.Action;
 			ButtonNode.Pressed += () =>
 			{
+				if (IsClosing)
+					return;
+
 				Close();
 				Callback?.Invoke();
 			};
@@ -129,18 +136,34 @@ public partial class GlassDialog : CanvasLayer
 
 	private void Open()
 	{
+		IsClosing = false;
 		Visible = true;
 		UpdateLayout();
+		UiMotion.PlayPanelOpen(this, ScrimNode, DialogPanelNode);
 	}
 
 	private void Close()
 	{
+		if (IsClosing)
+			return;
+
+		IsClosing = true;
+		UiMotion.PlayPanelClose(this, ScrimNode, DialogPanelNode, FinishClose);
+	}
+
+	// 关闭动画结束后真正隐藏对话框并清空内容。
+	private void FinishClose()
+	{
+		IsClosing = false;
 		Visible = false;
 		ResetContent();
 	}
 
 	private void OnPrimaryPressed()
 	{
+		if (IsClosing)
+			return;
+
 		var InputCallback = InputAction;
 		var ConfirmCallback = PrimaryAction;
 		var Text = InputNode.Text;

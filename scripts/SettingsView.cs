@@ -81,6 +81,16 @@ public partial class SettingsView : VBoxContainer
 	[Export] public CheckBox IncludeMyDictionaryCheckBoxNode { get; set; }
 	// 已导入词典的列表容器。
 	[Export] public VBoxContainer DictionaryListContainerNode { get; set; }
+	// 词典列表折叠开关：点击展开或收起列表。
+	[Export] public Button DictionaryListToggleNode { get; set; }
+	// 词典列表右侧的三角箭头按钮。
+	[Export] public Button DictionaryChevronNode { get; set; }
+	// 词典列表下拉动画的裁剪容器：通过改变高度实现展开/收起。
+	[Export] public Control DictionaryListBoxNode { get; set; }
+	// 词典列表内容根节点：包含当前词典摘要与所有词典行。
+	[Export] public VBoxContainer DictionaryListContentNode { get; set; }
+	// 折叠时显示的当前词典摘要。
+	[Export] public Label CurrentDictionaryHintNode { get; set; }
 
 	// ==================== 自动加载 ====================
 
@@ -99,18 +109,25 @@ public partial class SettingsView : VBoxContainer
 	// 应用内文件选择器（自动加载单例）。
 	private FilePicker FilePickerNode;
 
-	// 长按判定阈值（毫秒）。
-	private const ulong LongPressMs = 600;
+	// 词典行右侧「更多」按钮的三圆点图标。
+	private static readonly Texture2D MoreIcon = GD.Load<Texture2D>("res://assets/icons/more.svg");
+	// 词典列表折叠时使用的向右箭头。
+	private static readonly Texture2D ChevronRightIcon = GD.Load<Texture2D>("res://assets/icons/chevron-right.svg");
+	// 词典列表展开时使用的向下箭头。
+	private static readonly Texture2D ChevronDownIcon = GD.Load<Texture2D>("res://assets/icons/chevron-down.svg");
 
-	// 当前被按下的词典 Id。
-	private string PressedDictionaryId = string.Empty;
-	// 长按计时版本号：松手或重新按下时递增，用于取消上一次计时。
-	private long PressVersion;
-	// 长按菜单当前操作的词典 Id。
+	// 当前弹窗菜单正在操作的词典 Id。
 	private string MenuDictionaryId = string.Empty;
 
 	// 复习上限下拉框各档位对应的实际取值。
 	private static readonly int[] ReviewLimitValues = { 10, 20, 50, ReviewConfig.Unlimited };
+
+	// 词典列表是否处于展开状态。
+	private bool DictionaryListExpanded = true;
+	// 是否已根据词典数量初始化过展开状态。
+	private bool DictionaryListStateInitialized;
+	// 词典列表展开/收起的补间动画。
+	private Tween DictionaryListTween;
 
 	public override void _Ready()
 	{
@@ -159,6 +176,15 @@ public partial class SettingsView : VBoxContainer
 		BgColorPickerNode.ColorChanged += OnColorChanged;
 		BgChooseImageButtonNode.Pressed += OnChooseImagePressed;
 		IncludeMyDictionaryCheckBoxNode.Toggled += OnIncludeMyDictionaryToggled;
+		DictionaryListToggleNode.Pressed += OnDictionaryListTogglePressed;
+		DictionaryChevronNode.Pressed += OnDictionaryListTogglePressed;
+		// 箭头颜色与图标按钮保持一致：平时淡白，悬停时提亮。
+		DictionaryChevronNode.AddThemeColorOverride("icon_normal_color", new Color(1f, 1f, 1f, 0.55f));
+		DictionaryChevronNode.AddThemeColorOverride("icon_hover_color", new Color(1f, 1f, 1f, 0.9f));
+		DictionaryChevronNode.AddThemeColorOverride("icon_pressed_color", new Color(1f, 1f, 1f, 0.9f));
+		DictionaryChevronNode.AddThemeColorOverride("icon_focus_color", new Color(1f, 1f, 1f, 0.55f));
+		// 容器尺寸变化时同步内容宽度，保证下拉动画期间列表宽度正确。
+		DictionaryListBoxNode.Resized += UpdateDictionaryListLayout;
 	}
 
 	private void BuildBuiltInList()
@@ -299,11 +325,119 @@ public partial class SettingsView : VBoxContainer
 		IncludeMyDictionaryCheckBoxNode.SetPressedNoSignal(ReviewConfigNode.IncludeMyDictionary);
 
 		BuildDictionaryList();
+		SyncDictionaryListState();
 	}
 
 	private void OnIncludeMyDictionaryToggled(bool Pressed)
 	{
 		ReviewConfigNode.SetIncludeMyDictionary(Pressed);
+	}
+
+	// 同步词典列表的折叠状态、箭头方向与当前词典摘要。
+	private void SyncDictionaryListState(bool Animate = false)
+	{
+		var Count = DictionaryStoreNode.Dictionaries.Count;
+		if (!DictionaryListStateInitialized)
+		{
+			DictionaryListStateInitialized = true;
+			// 词典较多时默认折叠，减少列表过长带来的误触。
+			DictionaryListExpanded = Count <= 3;
+		}
+
+		var Active = DictionaryStoreNode.ActiveDictionary;
+		CurrentDictionaryHintNode.Text = Active == null
+			? "当前词典：暂无"
+			: $"当前词典：{Active.Name}（{Active.Words.Count} 词）";
+
+		DictionaryListToggleNode.Text = $"导入的词典（{Count}）";
+		DictionaryChevronNode.Icon = DictionaryListExpanded ? ChevronDownIcon : ChevronRightIcon;
+		DictionaryChevronNode.TooltipText = DictionaryListExpanded ? "点击收起词典列表" : "点击展开全部词典";
+
+		// 折叠时隐藏列表行的输入，避免被裁剪掉的行仍能接收点击。
+		SetDictionaryRowsInput(DictionaryListContainerNode, DictionaryListExpanded);
+		ApplyDictionaryListHeight(DictionaryListExpanded, Animate);
+	}
+
+	private void OnDictionaryListTogglePressed()
+	{
+		DictionaryListExpanded = !DictionaryListExpanded;
+		SyncDictionaryListState(true);
+	}
+
+	// 递归启用或禁用词典行的鼠标输入。
+	private static void SetDictionaryRowsInput(Node Root, bool Enabled)
+	{
+		foreach (Node Child in Root.GetChildren())
+		{
+			if (Child is Control Control)
+				Control.MouseFilter = Enabled ? Control.MouseFilterEnum.Stop : Control.MouseFilterEnum.Ignore;
+			SetDictionaryRowsInput(Child, Enabled);
+		}
+	}
+
+	// 同步内容容器尺寸：内容按自身最小高度铺满，裁剪交由外层容器处理。
+	private void UpdateDictionaryListLayout()
+	{
+		if (DictionaryListBoxNode == null || DictionaryListContentNode == null)
+			return;
+
+		var ContentHeight = DictionaryListContentNode.GetCombinedMinimumSize().Y;
+		DictionaryListContentNode.Size = new Vector2(DictionaryListBoxNode.Size.X, ContentHeight);
+	}
+
+	// 折叠时的高度：只显示当前词典摘要。
+	private float GetDictionaryCollapsedHeight()
+	{
+		return CurrentDictionaryHintNode.GetCombinedMinimumSize().Y;
+	}
+
+	// 展开时的高度：摘要加全部词典行。
+	private float GetDictionaryExpandedHeight()
+	{
+		return Mathf.Max(
+			DictionaryListContentNode.GetCombinedMinimumSize().Y,
+			GetDictionaryCollapsedHeight());
+	}
+
+	// 应用列表高度；Animate 为 true 时展开带轻微过冲回弹，收起则平滑缩短。
+	private void ApplyDictionaryListHeight(bool Expanded, bool Animate)
+	{
+		UpdateDictionaryListLayout();
+		var Target = Expanded ? GetDictionaryExpandedHeight() : GetDictionaryCollapsedHeight();
+
+		if (DictionaryListTween != null && DictionaryListTween.IsValid())
+			DictionaryListTween.Kill();
+		DictionaryListTween = null;
+
+		if (!Animate)
+		{
+			DictionaryListBoxNode.CustomMinimumSize = new Vector2(0, Target);
+			return;
+		}
+
+		var Start = DictionaryListBoxNode.CustomMinimumSize.Y;
+		var Tween = CreateTween();
+		DictionaryListTween = Tween;
+		if (Expanded)
+		{
+			// 先快速拉到略超过目标高度，再回弹一点，形成 iOS 式的弹性展开。
+			var Overshoot = Mathf.Max(4f, Target * 0.03f);
+			Tween.TweenMethod(Callable.From<float>(SetDictionaryListHeight), Start, Target + Overshoot, 0.26f)
+				.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.Out);
+			Tween.TweenMethod(Callable.From<float>(SetDictionaryListHeight), Target + Overshoot, Target, 0.14f)
+				.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.InOut);
+		}
+		else
+		{
+			Tween.TweenMethod(Callable.From<float>(SetDictionaryListHeight), Start, Target, 0.22f)
+				.SetTrans(Tween.TransitionType.Sine).SetEase(Tween.EaseType.In);
+		}
+	}
+
+	// 动画驱动器：只改变裁剪容器的最小高度，内容会被自动裁切。
+	private void SetDictionaryListHeight(float Height)
+	{
+		DictionaryListBoxNode.CustomMinimumSize = new Vector2(0, Mathf.Max(0f, Height));
 	}
 
 	private void BuildDictionaryList()
@@ -331,7 +465,13 @@ public partial class SettingsView : VBoxContainer
 
 			var IsActive = Record.Id == ActiveId;
 			var DisplayName = Record.IsDefault ? $"{Record.Name}（默认）" : Record.Name;
-			var Row = new Button
+			var DictionaryId = Record.Id;
+
+			// 每个词典占一行：左侧是切换按钮，右侧是呼出操作菜单的「更多」按钮。
+			var Row = new HBoxContainer();
+			Row.AddThemeConstantOverride("separation", 8);
+
+			var ItemButton = new Button
 			{
 				Text = IsActive
 					? $"● {DisplayName}    {Record.Words.Count} 词"
@@ -339,49 +479,34 @@ public partial class SettingsView : VBoxContainer
 				Alignment = HorizontalAlignment.Left,
 				ClipText = true,
 				CustomMinimumSize = new Vector2(0, 44),
-				TooltipText = Record.IsDefault
-					? $"{DisplayName}\n默认词典不可删除，点击切换为当前词典"
-					: $"{DisplayName}\n点击切换为当前词典，长按可重命名 / 查看单词目录 / 删除",
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
+				TooltipText = $"{DisplayName}\n点击切换为当前词典",
 			};
-			Row.AddThemeFontSizeOverride("font_size", 15);
+			ItemButton.AddThemeFontSizeOverride("font_size", 15);
 			if (IsActive)
-				Row.AddThemeColorOverride("font_color", Color.FromHtml("#7aa2f7"));
+				ItemButton.AddThemeColorOverride("font_color", Color.FromHtml("#7aa2f7"));
+			ItemButton.Pressed += () => SwitchActiveDictionary(DictionaryId);
+			Row.AddChild(ItemButton);
 
-			var DictionaryId = Record.Id;
-			Row.ButtonDown += () => BeginDictionaryPress(DictionaryId);
-			Row.ButtonUp += () => EndDictionaryPress(DictionaryId);
+			// 三圆点按钮：与星标按钮一致，使用无底色的图标样式。
+			var MenuButton = new Button
+			{
+				Flat = true,
+				FocusMode = Control.FocusModeEnum.None,
+				CustomMinimumSize = new Vector2(44, 44),
+				Icon = MoreIcon,
+				IconAlignment = HorizontalAlignment.Center,
+				TooltipText = $"词典操作：{DisplayName}",
+			};
+			MenuButton.AddThemeColorOverride("icon_normal_color", new Color(1f, 1f, 1f, 0.55f));
+			MenuButton.AddThemeColorOverride("icon_hover_color", new Color(1f, 1f, 1f, 0.9f));
+			MenuButton.AddThemeColorOverride("icon_focus_color", new Color(1f, 1f, 1f, 0.55f));
+			MenuButton.AddThemeColorOverride("icon_pressed_color", new Color(1f, 1f, 1f, 0.9f));
+			MenuButton.Pressed += () => OpenDictionaryMenu(DictionaryId);
+			Row.AddChild(MenuButton);
+
 			DictionaryListContainerNode.AddChild(Row);
 		}
-	}
-
-	private void BeginDictionaryPress(string DictionaryId)
-	{
-		PressedDictionaryId = DictionaryId;
-		var Token = ++PressVersion;
-		WaitForLongPress(DictionaryId, Token);
-	}
-
-	// 按住达到阈值立即弹出菜单，不需要等松手。
-	private async void WaitForLongPress(string DictionaryId, long Token)
-	{
-		await ToSignal(GetTree().CreateTimer(LongPressMs / 1000f), SceneTreeTimer.SignalName.Timeout);
-		if (Token != PressVersion || PressedDictionaryId != DictionaryId)
-			return;
-
-		PressedDictionaryId = string.Empty;
-		PressVersion++;
-		if (IsVisibleInTree())
-			OpenDictionaryMenu(DictionaryId);
-	}
-
-	// 短按切换当前词典；长按已在计时器触发时处理，这里只负责未满阈值的点击。
-	private void EndDictionaryPress(string DictionaryId)
-	{
-		if (PressedDictionaryId != DictionaryId)
-			return;
-		PressedDictionaryId = string.Empty;
-		PressVersion++;
-		SwitchActiveDictionary(DictionaryId);
 	}
 
 	private void SwitchActiveDictionary(string DictionaryId)

@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ImportPanel.cs" id="1_import"]
 
-[node name="ImportPanel" type="Control" node_paths=PackedStringArray("FormatTextNode", "FilePathInputNode", "ChooseFileButtonNode", "StatusLabelNode", "DirectImportButtonNode", "AiConvertButtonNode", "CloseButtonNode", "DialogCenterNode")]
+[node name="ImportPanel" type="Control" node_paths=PackedStringArray("FormatTextNode", "FilePathInputNode", "ChooseFileButtonNode", "StatusLabelNode", "DirectImportButtonNode", "AiConvertButtonNode", "CloseButtonNode", "DialogCenterNode", "ScrimNode", "DialogPanelNode")]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -19,6 +19,8 @@ DirectImportButtonNode = NodePath("Center/Dialog/Margin/Body/Actions/DirectImpor
 AiConvertButtonNode = NodePath("Center/Dialog/Margin/Body/Actions/AiConvertButton")
 CloseButtonNode = NodePath("Center/Dialog/Margin/Body/Actions/CloseButton")
 DialogCenterNode = NodePath("Center")
+ScrimNode = NodePath("Scrim")
+DialogPanelNode = NodePath("Center/Dialog")
 
 [node name="Scrim" type="ColorRect" parent="."]
 layout_mode = 1
