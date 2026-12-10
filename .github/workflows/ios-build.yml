@@ -30,10 +30,12 @@ jobs:
         run: |
           echo "Available Xcode versions:"
           ls -d /Applications/Xcode*.app 2>/dev/null || true
-          # .NET 9 的 iOS workload 需要 Xcode 16.x，优先选择 16 系列
-          XCODE_APP=$(ls -d /Applications/Xcode_16*.app 2>/dev/null | sort -V | tail -n 1)
+          # Godot 4.7.2 的 iOS 模板是用 Xcode 26（iOS 26 SDK）构建的，
+          # 用 Xcode 16 链接会缺少 CADynamicRange*/MTLTensorDomain 等符号
+          XCODE_APP=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1)
           if [ -z "$XCODE_APP" ]; then
-            XCODE_APP=$(ls -d /Applications/Xcode*.app 2>/dev/null | sort -V | tail -n 1)
+            echo "未找到 Xcode 26"
+            exit 1
           fi
           echo "Using Xcode: $XCODE_APP"
           sudo xcode-select -s "$XCODE_APP"
